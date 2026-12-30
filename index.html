@@ -1,1 +1,1949 @@
-<!doctype html><meta charset="utf-8"><title>スロット発電所 テスト</title><p>じゅんび中</p>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8fd4ff">
+<title>スロット発電所</title>
+<meta name="description" content="レバーをひいてリールをそろえると 電力がふえる！ 設備を育てて町に電気をとどける、スロット×インクリメンタルのブラウザゲーム。">
+<meta property="og:title" content="スロット発電所">
+<meta property="og:description" content="レバーをひいてリールをそろえ、設備を育てて大発電所をめざそう。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ffd23f' stroke='%234a3226' stroke-width='6'/%3E%3Cpath d='M58 14 L26 54 L46 54 L38 88 L76 42 L55 42 L64 14 Z' fill='%23fff7c2' stroke='%234a3226' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#4a3226;
+  --ink-soft:#7d5c48;
+  --paper:#fff8e7;
+  --cream:#fff1cc;
+  --card:#fffdf6;
+  --red:#e8503a;
+  --red-dark:#c23c29;
+  --gold:#ffc53d;
+  --gold-dark:#e09a1a;
+  --teal:#2fa8a0;
+  --teal-dark:#1f7a74;
+  --green:#5dbb63;
+  --sky:#8fd4ff;
+  --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",-apple-system,BlinkMacSystemFont,"Noto Sans CJK JP","Noto Sans JP",sans-serif;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:var(--font);font-weight:700;color:var(--ink);
+  background:linear-gradient(180deg,#6fc1f3 0%,#a4dcfc 22%,#d9f2ff 48%,#fff1d4 76%,#ffe2b3 100%);
+  background-attachment:fixed;
+  overflow:hidden;
+  display:flex;justify-content:center;
+  -webkit-text-size-adjust:100%;
+}
+button{font-family:inherit;color:inherit}
+h2{margin:0 0 6px;font-size:20px;font-weight:900;text-align:center}
+p{margin:0 0 8px}
+[hidden]{display:none !important}
+
+#app{
+  width:100%;max-width:440px;height:100vh;height:100dvh;
+  display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#93d6fb 0%,#c6ebff 20%,#fff3da 52%,#ffedc8 100%);
+}
+@media (min-width:520px) and (min-height:700px){
+  body{align-items:center;padding:14px 0}
+  #app{height:min(880px,calc(100dvh - 28px));border-radius:30px;border:3px solid var(--ink);box-shadow:0 14px 0 rgba(74,50,38,.22),0 30px 70px rgba(30,70,110,.35)}
+}
+
+/* ===== 上部バー ===== */
+.topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 0}
+.logo{display:flex;align-items:center;gap:4px;font-weight:900;font-size:17px;letter-spacing:.03em;text-shadow:0 1px 0 #fff}
+.logo-bolt{font-size:18px;filter:drop-shadow(0 1px 0 #fff)}
+.top-actions{display:flex;gap:6px}
+.icon-btn{
+  width:40px;height:40px;padding:0;border-radius:50%;border:2.5px solid var(--ink);background:#fff8e7;
+  font-size:17px;font-weight:900;line-height:1;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 3px 0 var(--ink);touch-action:manipulation;
+}
+.icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.icon-btn.off{background:#e4d9c6;color:#9a8a7c}
+
+/* ===== 電力パネル ===== */
+.power-panel{flex:0 0 auto;text-align:center;padding:2px 12px 0}
+.power-label{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:800}
+.power-row{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1.05}
+#powerNum{
+  display:inline-block;font-size:44px;font-weight:900;letter-spacing:-.01em;color:#33221a;
+  text-shadow:0 2px 0 #fff,0 4px 0 rgba(74,50,38,.18);font-variant-numeric:tabular-nums;transform-origin:50% 60%;
+}
+#powerNum.pop{animation:numPop .3s ease-out}
+@keyframes numPop{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-1.5deg)}100%{transform:scale(1)}}
+.unit{font-size:18px;font-weight:900;color:var(--ink-soft)}
+.power-sub{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:1px;min-height:20px}
+.power-sub b{color:var(--teal-dark);font-size:14px}
+.bonus-tag{background:#ffe6a1;border:2px solid var(--ink);border-radius:999px;padding:0 8px;font-size:11px;color:#8a5a00;font-weight:900;white-space:nowrap}
+
+.goal{margin:5px auto 0;max-width:340px}
+.goal-text{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--ink-soft);margin-bottom:2px;font-weight:800;white-space:nowrap}
+.goal-bar{height:12px;border-radius:999px;background:#eadcc2;border:2px solid var(--ink);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.goal-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ffd23f,#ff9f1c);transition:width .35s ease-out}
+
+.prestige-btn{
+  display:none;margin:5px auto 0;width:100%;max-width:340px;padding:6px 12px 7px;border-radius:16px;border:3px solid var(--ink);
+  background:linear-gradient(180deg,#ffe873,#ffb627);box-shadow:0 4px 0 var(--ink);cursor:pointer;touch-action:manipulation;
+  animation:prestigePulse 1.5s infinite;
+}
+.prestige-btn.show{display:block}
+.prestige-btn .pb-main{display:block;font-size:16px;font-weight:900;line-height:1.2}
+.prestige-btn .pb-sub{display:block;font-size:11px;font-weight:800;color:#7a4a00;margin-top:1px}
+.prestige-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@keyframes prestigePulse{
+  0%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,214,60,.85)}
+  70%{box-shadow:0 4px 0 var(--ink),0 0 0 12px rgba(255,214,60,0)}
+  100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,214,60,0)}
+}
+
+/* ===== 町 ===== */
+.town{flex:0 0 auto;height:78px;position:relative;overflow:hidden;margin-top:3px}
+.town svg{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+.town .bld{transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:50% 100%}
+.town .bld.off{opacity:0;transform:scaleY(.15) translateY(6px)}
+.town .win{transition:fill .6s ease}
+.town .smoke{animation:smoke 3.2s linear infinite}
+.town .smoke.s2{animation-delay:1.1s}
+.town .smoke.s3{animation-delay:2.2s}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.0}20%{opacity:.85}100%{transform:translate(10px,-26px) scale(1.35);opacity:0}}
+.town .cloud{animation:cloudDrift 26s linear infinite}
+.town .cloud.c2{animation-duration:34s;animation-delay:-10s}
+@keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(34px)}}
+
+/* ===== スロット台 ===== */
+.machine{flex:0 0 auto;display:flex;align-items:stretch;gap:7px;padding:4px 10px 2px;position:relative}
+.cabinet{
+  flex:1 1 auto;min-width:0;position:relative;padding:6px 8px 6px;border:3px solid var(--ink);border-radius:20px;
+  background:linear-gradient(180deg,#fff7e0 0%,#ffe9b8 100%);
+  box-shadow:0 5px 0 var(--ink),inset 0 0 0 3px #fffdf2;
+}
+.cab-top{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.bulbs{display:flex;flex:1 1 0;justify-content:space-evenly;gap:2px;min-width:0}
+.bulb{width:7px;height:7px;border-radius:50%;background:#ffb347;border:1.5px solid #8a5520;flex:0 0 auto;animation:bulb 1.2s infinite}
+.bulb:nth-child(2){animation-delay:.3s}.bulb:nth-child(3){animation-delay:.6s}.bulb:nth-child(4){animation-delay:.15s}.bulb:nth-child(5){animation-delay:.45s}.bulb:nth-child(6){animation-delay:.75s}
+@keyframes bulb{0%,100%{background:#ffb347;box-shadow:none}50%{background:#fff7b0;box-shadow:0 0 6px #ffd23f}}
+.plate{
+  flex:0 0 auto;background:linear-gradient(180deg,#ff7355,#d63d29);color:#fff7d6;border:2px solid var(--ink);border-radius:9px;
+  padding:1px 8px;font-size:11.5px;font-weight:900;letter-spacing:.05em;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+.reels{display:flex;gap:5px;justify-content:center;position:relative}
+.reel{
+  flex:1 1 0;min-width:0;height:82px;position:relative;overflow:hidden;border:3px solid var(--ink);border-radius:12px;background:#2a2f4d;
+  box-shadow:inset 0 4px 8px rgba(0,0,0,.45),inset 0 -3px 0 rgba(255,255,255,.12);
+}
+.reel .strip{will-change:transform;transform:translateY(0)}
+.cell{
+  display:flex;align-items:center;justify-content:center;height:76px;padding:4px;
+  background:radial-gradient(circle at 50% 38%,#fffef7 0%,#fff3d1 100%);
+}
+.sym{width:82%;height:82%;display:block;overflow:visible}
+.reel::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 9px 8px -5px rgba(0,0,0,.4),inset 0 -9px 8px -5px rgba(0,0,0,.4)}
+.reel.spinning .strip{filter:blur(1.1px)}
+.reel.landed{animation:reelLand .34s ease-out}
+.reel.landed .sym{animation:symPop .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes reelLand{0%{transform:translateY(-2px) scale(1.04)}45%{transform:translateY(2px) scale(.985)}100%{transform:none}}
+@keyframes symPop{0%{transform:scale(.72) rotate(-8deg)}60%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+.result{margin-top:5px;min-height:18px;text-align:center;font-size:12px;font-weight:800;color:#7a4a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.result.jackpot{color:#c42b1c;font-size:13.5px;font-weight:900}
+.result.miss{color:#9a8676}
+
+.jackpot-banner{
+  position:absolute;left:50%;top:50%;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;
+  padding:3px 16px 5px;border:3.5px solid var(--ink);border-radius:18px;
+  background:linear-gradient(180deg,#fff9c9,#ffd23f);
+  box-shadow:0 6px 0 rgba(74,50,38,.9),0 0 30px rgba(255,214,60,.95);
+  opacity:0;transform:translate(-50%,-50%) scale(.3);transition:transform .26s cubic-bezier(.34,1.56,.64,1),opacity .18s;
+}
+.jackpot-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.jb-small{font-size:12px;font-weight:900;letter-spacing:.12em;color:#c42b1c;line-height:1.1}
+.jb-big{font-size:32px;font-weight:900;line-height:1.05;color:#c42b1c;text-shadow:0 2px 0 #fff}
+.jb-sub{font-size:11px;font-weight:800;color:#7a4a1a;line-height:1.2}
+
+.float-gain{
+  position:absolute;left:50%;top:20px;z-index:7;pointer-events:none;white-space:nowrap;
+  font-size:22px;font-weight:900;color:#0e8a5f;text-shadow:0 2px 0 #fff,0 0 10px #fff,0 0 3px #fff;opacity:0;
+}
+.float-gain.go{animation:floatUp 1.05s ease-out forwards}
+.float-gain.zero{color:#8a7a6c}
+@keyframes floatUp{
+  0%{opacity:0;transform:translate(-50%,12px) scale(.6)}
+  18%{opacity:1;transform:translate(-50%,-8px) scale(1.18)}
+  70%{opacity:1;transform:translate(-50%,-34px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-54px) scale(1)}
+}
+
+.machine.jackpot .cabinet{animation:jackpotGlow .4s ease-in-out infinite alternate;border-color:#7a4300}
+@keyframes jackpotGlow{
+  from{box-shadow:0 5px 0 var(--ink),0 0 0 3px #ffe14d,0 0 16px 4px rgba(255,214,60,.75);background:linear-gradient(180deg,#fff9dd,#ffecb0)}
+  to{box-shadow:0 5px 0 var(--ink),0 0 0 6px #fff3a0,0 0 40px 14px rgba(255,214,60,1);background:linear-gradient(180deg,#fffdf0,#fff3c0)}
+}
+.machine.jackpot .bulb{animation-duration:.26s;background:#fff7b0;box-shadow:0 0 7px #ffe14d}
+.machine.rainbow .cabinet{animation:rainbowGlow .3s linear infinite alternate}
+@keyframes rainbowGlow{
+  from{box-shadow:0 5px 0 var(--ink),0 0 0 4px #ff8a80,0 0 26px 8px rgba(255,138,128,.9);background:linear-gradient(180deg,#fff0f0,#ffe0f5)}
+  to{box-shadow:0 5px 0 var(--ink),0 0 0 6px #82b1ff,0 0 44px 16px rgba(130,177,255,.95);background:linear-gradient(180deg,#f0f8ff,#e6fff2)}
+}
+.machine.rainbow .bulb{animation-duration:.2s;background:#fff}
+
+.lever{
+  flex:0 0 54px;width:54px;position:relative;padding:0;overflow:hidden;cursor:pointer;touch-action:manipulation;
+  border:3px solid var(--ink);border-radius:18px;
+  background:linear-gradient(180deg,#ff7d5f 0%,#d9402b 100%);
+  box-shadow:0 5px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.35);
+}
+.lever:active{box-shadow:0 3px 0 var(--ink),inset 0 2px 0 rgba(255,255,255,.35)}
+.lever-slot{position:absolute;left:50%;top:10px;bottom:38px;width:12px;margin-left:-6px;border-radius:8px;background:#5a2318;box-shadow:inset 0 2px 3px rgba(0,0,0,.65)}
+.lever-rod{
+  position:absolute;left:50%;top:26px;width:9px;margin-left:-4.5px;height:calc(100% - 66px);border:2px solid var(--ink);border-radius:5px;z-index:1;
+  background:linear-gradient(90deg,#c9cedb 0%,#ffffff 45%,#a9afbd 100%);
+  transition:transform .13s ease-out;
+}
+.lever-knob{
+  position:absolute;left:50%;top:7px;width:32px;height:32px;margin-left:-16px;border-radius:50%;z-index:2;
+  border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fffbd0 0%,#ffd23f 45%,#f29b00 100%);
+  transition:transform .13s ease-out;
+  animation:knobPulse 1.5s infinite;
+}
+@keyframes knobPulse{
+  0%,100%{box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,225,80,.85)}
+  60%{box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 0 9px rgba(255,225,80,0)}
+}
+.lever-label{position:absolute;left:0;right:0;bottom:6px;z-index:2;text-align:center;font-size:11px;font-weight:900;letter-spacing:.06em;color:#fff7d6;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.lever.pull .lever-knob,.lever.pull .lever-rod{transform:translateY(38px)}
+.lever.pull .lever-knob{animation:none}
+
+/* ===== タブ ===== */
+.tabs{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 10px 8px}
+.tabbar{flex:0 0 auto;display:flex;gap:6px;padding:0 2px 6px}
+.tab{
+  flex:1 1 0;padding:7px 0 6px;border:2.5px solid var(--ink);border-radius:999px;background:#fff3d9;
+  font-size:13.5px;font-weight:900;color:#8a6a55;cursor:pointer;box-shadow:0 3px 0 var(--ink);touch-action:manipulation;
+}
+.tab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.tab.active{background:linear-gradient(180deg,#ff7a5c,#e24b34);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.panel{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:8px 8px 12px;border:3px solid var(--ink);border-radius:18px;background:rgba(255,248,231,.94);
+  box-shadow:0 4px 0 rgba(74,50,38,.28);scrollbar-width:thin;
+}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:#d2bfa3;border-radius:6px}
+.panel-lead{font-size:11.5px;color:var(--ink-soft);text-align:center;margin:0 0 6px;font-weight:800}
+
+/* 設備カード */
+.card{
+  display:grid;grid-template-columns:46px 1fr;grid-template-areas:"icon main" "buy buy";gap:6px 9px;
+  margin-bottom:8px;padding:8px 9px 9px;border:2.5px solid var(--ink);border-radius:15px;background:var(--card);
+  box-shadow:0 3px 0 rgba(74,50,38,.26);
+}
+.card:last-child{margin-bottom:2px}
+.card-icon{grid-area:icon;width:46px;height:46px;border-radius:13px;border:2px solid var(--ink);background:#fff3d1;display:grid;place-items:center}
+.card-icon svg{width:38px;height:38px;display:block}
+.card-main{grid-area:main;min-width:0}
+.card-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card-name{font-size:14.5px;font-weight:900;line-height:1.2}
+.lv{font-size:11px;font-weight:900;color:#fff;background:var(--teal);border:2px solid var(--ink);border-radius:999px;padding:0 8px;white-space:nowrap;line-height:1.45}
+.lv.max{background:#e09a1a}
+.card-desc{font-size:11.5px;line-height:1.35;color:var(--ink-soft);margin-top:1px}
+.card-effect{font-size:11.5px;line-height:1.35;margin-top:2px;color:var(--teal-dark);font-weight:800}
+.card-effect .arrow{color:#b08a6a;margin:0 2px}
+.card-effect .now{color:#2c5f8a}
+.buy{
+  grid-area:buy;width:100%;min-height:42px;padding:4px 8px;border:2.5px solid var(--ink);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;cursor:pointer;touch-action:manipulation;
+  background:linear-gradient(180deg,#ffe066 0%,#ffb627 100%);box-shadow:0 3px 0 var(--ink);
+  font-size:13px;font-weight:900;color:#4a3226;line-height:1.15;
+}
+.buy .cost{font-size:15px}
+.buy:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.buy:disabled{cursor:default;background:#e7ddcb;color:#a08f7f;border-color:#9c8b7b;box-shadow:0 3px 0 #c7b7a3}
+.buy.afford{animation:buyGlow 1.4s ease-in-out infinite}
+@keyframes buyGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.09)}}
+.buy.done:disabled{background:#d9f2df;color:#2c7a45;border-color:#4a8a5e;box-shadow:0 3px 0 #a9cdb3}
+.buy.locked:disabled{background:#efe6d6;color:#9c8b7b;border-color:#b7a591;box-shadow:0 3px 0 #cfc0ab}
+
+/* 研究 */
+.prob-title,.ach-title{font-size:12px;font-weight:900;color:var(--ink-soft);margin:2px 2px 4px}
+.ach-title{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.ach-title span{font-size:11px;color:var(--teal-dark)}
+.prob-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.prob-chip{display:flex;align-items:center;gap:2px;padding:1px 8px 1px 3px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:11.5px;font-weight:900;white-space:nowrap}
+.prob-chip svg{width:21px;height:21px;display:block;flex:0 0 auto}
+.prob-chip small{font-size:10px;font-weight:800;color:var(--ink-soft);margin-left:1px}
+.prob-chip.locked{opacity:.42;background:#eee5d4}
+
+/* 実績 */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.stat{padding:4px 8px 5px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.stat .k{font-size:10px;color:var(--ink-soft);line-height:1.2}
+.stat .v{font-size:14px;font-weight:900;line-height:1.25}
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ach{display:flex;align-items:center;gap:5px;padding:4px 5px;border:2px solid var(--ink);border-radius:12px;background:#fff;min-width:0}
+.ach .ico{flex:0 0 auto;width:29px;height:29px;border-radius:50%;border:2px solid var(--ink);background:#ffe6a1;display:grid;place-items:center;font-size:15px;line-height:1}
+.ach .tx{min-width:0}
+.ach .nm{font-size:10.5px;font-weight:900;line-height:1.2}
+.ach .ds{font-size:9px;font-weight:700;line-height:1.2;color:var(--ink-soft);margin-top:1px}
+.ach.locked{background:#efe6d6;border-color:#b7a591}
+.ach.locked .ico{background:#ddd1bd;border-color:#b7a591;filter:grayscale(1);opacity:.7}
+.ach.locked .nm,.ach.locked .ds{color:#a3937f}
+.ach.unlocked{animation:achIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes achIn{0%{transform:scale(.85)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.records-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:0 2px}
+.credit{font-size:11px;color:var(--ink-soft);font-weight:800}
+
+/* ボタン共通 */
+.btn{
+  padding:9px 16px;border:3px solid var(--ink);border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;
+  box-shadow:0 4px 0 var(--ink);touch-action:manipulation;line-height:1.2;
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn-big{width:100%;min-height:48px;font-size:17px}
+.btn-small{padding:5px 10px;font-size:11.5px;border-width:2px;border-radius:10px;box-shadow:0 2px 0 var(--ink)}
+.btn-primary{background:linear-gradient(180deg,#ff7a5c,#e24b34);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn-gold{background:linear-gradient(180deg,#ffe066,#ffb627);color:#4a3226}
+.btn-ghost{background:#fff8e7;color:var(--ink)}
+
+/* オーバーレイ */
+.overlay{
+  position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;
+  background:rgba(40,28,20,.58);
+}
+.overlay.show{display:flex;animation:ovIn .2s ease-out}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:360px;max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px 16px 16px;
+  background:var(--paper);border:3px solid var(--ink);border-radius:24px;
+  box-shadow:0 8px 0 rgba(30,20,14,.55),0 0 0 4px rgba(255,255,255,.25);
+  animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn{from{transform:scale(.85) translateY(16px);opacity:0}to{transform:none;opacity:1}}
+
+.welcome{text-align:center;background:linear-gradient(180deg,#fffbe9,#ffeec6)}
+.wm-title{font-size:26px;font-weight:900;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:4px}
+.wm-bolt{font-size:26px}
+.wm-lead{font-size:13px;line-height:1.6;color:var(--ink-soft);margin:6px 0 10px}
+.wm-rules{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;text-align:left}
+.wm-rule{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.35;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:5px 8px}
+.wm-rule b{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:12px;border:2px solid var(--ink)}
+.wm-syms{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.wm-sym{display:flex;flex-direction:column;align-items:center;width:72px;padding:3px 0 4px;background:#fff;border:2px solid var(--ink);border-radius:14px;font-size:11px;font-weight:900;line-height:1.2}
+.wm-sym svg{width:38px;height:38px;display:block}
+.wm-sym small{font-size:11px;color:var(--teal-dark)}
+
+.offline{text-align:center}
+.om-icon{font-size:38px;line-height:1.1}
+.om-gain{font-size:34px;font-weight:900;color:#0e8a5f;text-shadow:0 2px 0 #fff;margin:4px 0 4px;letter-spacing:-.01em}
+.om-note{font-size:11px;color:var(--ink-soft);line-height:1.5}
+.offline p{font-size:13px;color:var(--ink-soft);line-height:1.55}
+
+.prestige{text-align:center}
+.pm-icon{font-size:30px;line-height:1.2}
+.pm-lead{font-size:13px;line-height:1.55;color:var(--ink-soft)}
+.pm-list{list-style:none;padding:0;margin:8px 0 12px;display:flex;flex-direction:column;gap:5px;text-align:left}
+.pm-list li{font-size:12.5px;padding:6px 10px;border:2px solid var(--ink);border-radius:12px;line-height:1.35}
+.pm-list li.bad{background:#ffe3dc;color:#a33524}
+.pm-list li.good{background:#e6f7e9;color:#22693a}
+.pm-list li b{font-size:14px}
+.pm-list li:empty{display:none}
+.pm-btns{display:flex;gap:8px}
+.pm-btns .btn{flex:1 1 0;padding-left:8px;padding-right:8px}
+
+.help{background:linear-gradient(180deg,#fffdf2,#fff3d6)}
+.help-body{font-size:12.5px;line-height:1.6;color:var(--ink-soft);margin:4px 0 12px}
+.help-body b{color:var(--ink);font-size:13px}
+
+/* トースト */
+.toasts{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(94vw,380px);pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:6px;padding:6px 14px;border:3px solid var(--ink);border-radius:999px;
+  background:linear-gradient(180deg,#fff9c9,#ffe14d);box-shadow:0 4px 0 rgba(74,50,38,.8);
+  font-size:12.5px;font-weight:900;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  animation:toastIn .35s cubic-bezier(.34,1.56,.64,1),toastOut .3s ease-in 2.4s forwards;
+}
+.toast .t-ico{font-size:16px}
+@keyframes toastIn{from{transform:translateY(-64px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes toastOut{to{transform:translateY(-56px);opacity:0}}
+
+/* 紙ふぶき */
+.confetti-layer{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.confetti-piece{position:absolute;top:-24px;animation:confettiFall linear forwards}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg)}
+  100%{transform:translateY(112vh) rotate(720deg)}
+}
+
+/* ===== 小さい画面 ===== */
+@media (max-width:359px){
+  .topbar{padding:6px 10px 0}
+  .logo{font-size:15px}
+  .icon-btn{width:36px;height:36px;font-size:15px}
+  #powerNum{font-size:36px}
+  .unit{font-size:16px}
+  .power-sub{font-size:11px}
+  .town{height:64px}
+  .machine{gap:6px;padding:3px 8px 2px}
+  .cabinet{padding:5px 6px 5px;border-radius:17px}
+  .reel{height:68px}
+  .cell{height:62px;padding:3px}
+  .plate{font-size:10.5px;padding:1px 6px}
+  .bulbs{gap:1px}
+  .bulb{width:6px;height:6px}
+  .result{font-size:11px}
+  .lever{flex-basis:48px;width:48px}
+  .lever-knob{width:28px;height:28px;margin-left:-14px}
+  .tab{font-size:12.5px;padding:6px 0 5px}
+  .tabs{padding:2px 8px 6px}
+  .panel{padding:7px 6px 10px}
+  .card{grid-template-columns:40px 1fr;gap:5px 8px;padding:7px 8px 8px}
+  .card-icon{width:40px;height:40px}
+  .card-icon svg{width:33px;height:33px}
+  .card-name{font-size:13.5px}
+  .card-desc,.card-effect{font-size:11px}
+  .ach-grid{grid-template-columns:1fr 1fr}
+  .ach .ds{display:none}
+  .jb-big{font-size:28px}
+}
+@media (max-height:640px){
+  .topbar{padding-top:4px}
+  .icon-btn{width:34px;height:34px;font-size:15px}
+  #powerNum{font-size:34px}
+  .power-label{font-size:10px}
+  .town{height:52px}
+  .reel{height:64px}
+  .cell{height:58px}
+  .result{margin-top:3px;min-height:16px}
+  .goal{margin-top:3px}
+  .tabs{padding-bottom:5px}
+  .tabbar{padding-bottom:4px}
+  .tab{padding:5px 0 4px}
+  .card{padding:6px 8px 7px;margin-bottom:6px}
+  .buy{min-height:40px}
+  .wm-title{font-size:22px}
+  .wm-lead{font-size:12px;margin:4px 0 6px}
+  .wm-rules{gap:4px;margin-bottom:6px}
+  .wm-rule{font-size:11px;padding:3px 6px}
+  .wm-sym svg{width:30px;height:30px}
+  .wm-syms{margin-bottom:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bulb,.cloud,.smoke,.lever-knob,.prestige-btn,.buy.afford{animation:none !important}
+}
+
+/* 研究カードの状態 */
+.lv.done{background:#5dbb63}
+.lv.lock{background:#b7a591}
+.lv.next{background:var(--red)}
+.card.locked-card{opacity:.72}
+
+</style>
+</head>
+<body>
+
+<!-- ===== SVG スプライト（絵柄・設備アイコン） ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="sym-sky" viewBox="0 0 100 100">
+    <circle cx="50" cy="52" r="40" fill="#d6f1ff"/>
+    <path d="M30 74 C16 74 10 64 14 54 C17 46 26 44 32 46 C34 32 46 26 56 30 C66 33 70 42 70 48 C84 46 92 56 88 66 C86 72 80 74 72 74 Z" fill="#ffffff" stroke="#4a3226" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M20 30 q4 -5 8 0 q4 -5 8 0" fill="none" stroke="#4a3226" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M68 20 q3 -4 6 0 q3 -4 6 0" fill="none" stroke="#4a3226" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36 60 q6 -6 12 0" fill="none" stroke="#9fd0ea" stroke-width="3.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="sym-sun" viewBox="0 0 100 100">
+    <g stroke="#ff9f1c" stroke-width="7" stroke-linecap="round">
+      <path d="M50 7 V16"/><path d="M50 84 V93"/><path d="M7 50 H16"/><path d="M84 50 H93"/>
+      <path d="M20 20 L26 26"/><path d="M74 74 L80 80"/><path d="M80 20 L74 26"/><path d="M26 74 L20 80"/>
+    </g>
+    <circle cx="50" cy="50" r="27" fill="#ffd23f" stroke="#4a3226" stroke-width="4.5"/>
+    <circle cx="40" cy="47" r="3" fill="#4a3226"/><circle cx="60" cy="47" r="3" fill="#4a3226"/>
+    <path d="M41 57 Q50 66 59 57" fill="none" stroke="#4a3226" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="33" cy="57" rx="4.5" ry="3" fill="#ff8a65" opacity=".6"/><ellipse cx="67" cy="57" rx="4.5" ry="3" fill="#ff8a65" opacity=".6"/>
+  </symbol>
+
+  <symbol id="sym-wind" viewBox="0 0 100 100">
+    <path d="M26 92 Q50 82 74 92" fill="none" stroke="#7bc96f" stroke-width="6" stroke-linecap="round"/>
+    <path d="M43 54 L57 54 L62 88 L38 88 Z" fill="#fff7e6" stroke="#4a3226" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M47 88 V77 Q50 73 53 77 V88 Z" fill="#e8503a" stroke="#4a3226" stroke-width="3"/>
+    <g fill="#8fd3f4" stroke="#4a3226" stroke-width="4" stroke-linejoin="round">
+      <path d="M50 46 L50 8 L68 12 L62 40 Z"/>
+      <path d="M50 46 L50 8 L68 12 L62 40 Z" transform="rotate(90 50 46)"/>
+      <path d="M50 46 L50 8 L68 12 L62 40 Z" transform="rotate(180 50 46)"/>
+      <path d="M50 46 L50 8 L68 12 L62 40 Z" transform="rotate(270 50 46)"/>
+    </g>
+    <circle cx="50" cy="46" r="6" fill="#ffd23f" stroke="#4a3226" stroke-width="4"/>
+  </symbol>
+
+  <symbol id="sym-wave" viewBox="0 0 100 100">
+    <circle cx="50" cy="52" r="40" fill="#d9f3ff"/>
+    <path d="M8 78 C16 62 30 58 40 66 C50 52 66 52 76 64 C82 56 90 56 94 62 L94 86 L8 86 Z" fill="#4fc3f7" stroke="#4a3226" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M28 40 C34 24 58 20 68 34 C74 44 66 54 57 50 C64 44 58 36 48 38 C40 40 36 46 36 52 Z" fill="#29b6f6" stroke="#4a3226" stroke-width="4.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="44" r="4" fill="#ffffff" stroke="#4a3226" stroke-width="3"/>
+    <circle cx="84" cy="38" r="3.5" fill="#ffffff" stroke="#4a3226" stroke-width="3"/>
+    <path d="M16 72 q7 -7 14 0 M50 68 q7 -7 14 0 M76 72 q6 -6 12 0" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="sym-thunder" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="41" fill="#fff3b0"/>
+    <path d="M58 6 L22 54 L45 54 L36 94 L80 40 L55 40 L66 6 Z" fill="#ffe14d" stroke="#4a3226" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M53 20 L38 46" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/>
+  </symbol>
+
+  <symbol id="sym-rainbow" viewBox="0 0 100 100">
+    <circle cx="50" cy="54" r="43" fill="#e6f7ff"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M12 78 A38 38 0 0 1 88 78" stroke="#ff5252" stroke-width="8"/>
+      <path d="M19 78 A31 31 0 0 1 81 78" stroke="#ff9800" stroke-width="8"/>
+      <path d="M26 78 A24 24 0 0 1 74 78" stroke="#ffd600" stroke-width="8"/>
+      <path d="M33 78 A17 17 0 0 1 67 78" stroke="#4caf50" stroke-width="8"/>
+      <path d="M40 78 A10 10 0 0 1 60 78" stroke="#42a5f5" stroke-width="8"/>
+    </g>
+    <g fill="#ffffff" stroke="#4a3226" stroke-width="4" stroke-linejoin="round">
+      <path d="M5 84 C1 77 5 70 12 72 C14 63 27 63 29 72 C36 70 40 77 36 84 Z"/>
+      <path d="M64 84 C60 77 64 70 71 72 C73 63 86 63 88 72 C95 70 99 77 95 84 Z"/>
+    </g>
+  </symbol>
+
+  <!-- 設備アイコン -->
+  <symbol id="ic-turbine" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="27" fill="#e3f4ff" stroke="#4a3226" stroke-width="4"/>
+    <g fill="#7ec8e3" stroke="#4a3226" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M32 30 L32 8 C40 8 46 12 46 18 C46 24 40 28 32 30 Z"/>
+      <path d="M32 30 L32 8 C40 8 46 12 46 18 C46 24 40 28 32 30 Z" transform="rotate(120 32 32)"/>
+      <path d="M32 30 L32 8 C40 8 46 12 46 18 C46 24 40 28 32 30 Z" transform="rotate(240 32 32)"/>
+    </g>
+    <circle cx="32" cy="32" r="6" fill="#ffd23f" stroke="#4a3226" stroke-width="3.5"/>
+  </symbol>
+
+  <symbol id="ic-transformer" viewBox="0 0 64 64">
+    <rect x="7" y="14" width="50" height="38" rx="9" fill="#ffe6a8" stroke="#4a3226" stroke-width="4"/>
+    <path d="M36 19 L24 34 L31 34 L27 47 L41 31 L34 31 Z" fill="#ffd23f" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="15" cy="23" r="2.6" fill="#4a3226"/><circle cx="49" cy="23" r="2.6" fill="#4a3226"/>
+    <circle cx="15" cy="43" r="2.6" fill="#4a3226"/><circle cx="49" cy="43" r="2.6" fill="#4a3226"/>
+  </symbol>
+
+  <symbol id="ic-motor" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="26" fill="#d7f5e6" stroke="#4a3226" stroke-width="4"/>
+    <path d="M32 13 A19 19 0 1 1 13 32" fill="none" stroke="#2fa8a0" stroke-width="6" stroke-linecap="round"/>
+    <path d="M32 6 V20 M32 6 L25 13 M32 6 L39 13" fill="none" stroke="#2fa8a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="32" cy="32" r="6" fill="#ffd23f" stroke="#4a3226" stroke-width="3.5"/>
+  </symbol>
+
+  <symbol id="ic-battery" viewBox="0 0 64 64">
+    <rect x="15" y="14" width="34" height="43" rx="7" fill="#e9f7ff" stroke="#4a3226" stroke-width="4"/>
+    <rect x="25" y="7" width="14" height="9" rx="3" fill="#4a3226"/>
+    <rect x="20" y="31" width="24" height="21" rx="3" fill="#7bd88f"/>
+    <path d="M34 22 L25 37 L31 37 L29 47 L39 33 L33 33 Z" fill="#ffd23f" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="ic-flask" viewBox="0 0 64 64">
+    <path d="M24 7 H40 M27 7 V26 L13 50 C11 54 13 57 18 57 H46 C51 57 53 54 51 50 L37 26 V7" fill="#f3e8ff" stroke="#4a3226" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M20 44 H44 L50 54 C51 56 49 57 46 57 H18 C15 57 13 56 14 54 Z" fill="#c084fc" stroke="#4a3226" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="28" cy="38" r="2.5" fill="#a855f7"/><circle cx="36" cy="34" r="2" fill="#a855f7"/>
+  </symbol>
+
+  <symbol id="ic-skyban" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="26" fill="#e6f7ff" stroke="#4a3226" stroke-width="4"/>
+    <path d="M20 44 C12 44 10 36 15 32 C16 24 26 22 30 26 C34 18 46 20 46 30 C54 30 56 40 50 44 Z" fill="#ffffff" stroke="#4a3226" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M13 13 L51 51" stroke="#e8503a" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="app">
+
+  <!-- 上部バー -->
+  <header class="topbar">
+    <div class="logo"><span class="logo-bolt">⚡</span>スロット発電所</div>
+    <div class="top-actions">
+      <button id="btnHelp" class="icon-btn" type="button" aria-label="あそびかた">?</button>
+      <button id="btnMute" class="icon-btn" type="button" aria-label="サウンド オン／オフ" aria-pressed="false">🔊</button>
+    </div>
+  </header>
+
+  <!-- 電力表示 -->
+  <section class="power-panel" aria-label="でんりょく">
+    <div class="power-label">でんりょく</div>
+    <div class="power-row"><span id="powerNum">0</span><span class="unit">kW</span></div>
+    <div class="power-sub">
+      <span>1秒あたり <b id="perSec">0</b> kW</span>
+      <span class="bonus-tag" id="bonusTag" hidden>送電ボーナス ×1.0</span>
+    </div>
+    <div class="goal" id="goalWrap">
+      <div class="goal-text"><span>🎯 つぎの もくひょう：町に 送電</span><span id="goalLeft">あと 100万 kW</span></div>
+      <div class="goal-bar"><div class="goal-fill" id="goalFill"></div></div>
+    </div>
+    <button class="prestige-btn" id="btnPrestige" type="button" hidden>
+      <span class="pb-main">⚡ 町に 送電する！</span>
+      <span class="pb-sub" id="prestigeNote">送電実績 +10</span>
+    </button>
+  </section>
+
+  <!-- 町のようす -->
+  <section class="town" id="town" aria-hidden="true"></section>
+
+  <!-- スロット台 -->
+  <section class="machine" id="machine" aria-label="スロット台">
+    <div class="cabinet">
+      <div class="cab-top">
+        <div class="bulbs" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
+        <div class="plate">スロット発電所</div>
+        <div class="bulbs" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
+      </div>
+      <div class="reels" id="reels">
+        <div class="reel" data-i="0"><div class="strip"></div></div>
+        <div class="reel" data-i="1"><div class="strip"></div></div>
+        <div class="reel" data-i="2"><div class="strip"></div></div>
+        <div class="jackpot-banner" id="jackpotBanner" aria-live="assertive">
+          <div class="jb-small" id="jbSmall">大当たり！</div>
+          <div class="jb-big" id="jbBig">×10</div>
+          <div class="jb-sub" id="jbSub">太陽が 3つ そろった！</div>
+        </div>
+      </div>
+      <div class="result" id="resultLine">レバーを ひこう！</div>
+      <div class="float-gain" id="floatGain" aria-hidden="true"></div>
+    </div>
+    <button class="lever" id="lever" type="button" aria-label="レバーをひく">
+      <span class="lever-slot" aria-hidden="true"></span>
+      <span class="lever-rod" aria-hidden="true"></span>
+      <span class="lever-knob" aria-hidden="true"></span>
+      <span class="lever-label">レバー</span>
+    </button>
+  </section>
+
+  <!-- タブ -->
+  <section class="tabs">
+    <div class="tabbar" role="tablist" aria-label="メニュー">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="facilities" type="button">設備</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="research" type="button">研究</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="records" type="button">実績</button>
+    </div>
+    <div class="panel" id="panel-facilities" role="tabpanel">
+      <div class="panel-lead">設備を 大きくして、はつでん量を ふやそう！</div>
+      <div id="facList"></div>
+    </div>
+    <div class="panel" id="panel-research" role="tabpanel" hidden>
+      <div class="panel-lead">研究すると、新しい 絵柄が リールに くわわるよ。</div>
+      <div class="prob-title">いまの 絵柄と でやすさ</div>
+      <div class="prob-list" id="probList"></div>
+      <div id="resList"></div>
+    </div>
+    <div class="panel" id="panel-records" role="tabpanel" hidden>
+      <div class="stats" id="statsBox"></div>
+      <div class="ach-title">🏆 実績 <span id="achCount">0 / 0</span></div>
+      <div class="ach-grid" id="achGrid"></div>
+      <div class="records-foot">
+        <div class="credit">作：そらまる（小学5年生）</div>
+        <button class="btn btn-ghost btn-small" id="btnReset" type="button">データを けす</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- ===== モーダル ===== -->
+<div class="overlay" id="ovWelcome">
+  <div class="modal welcome" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
+    <div class="wm-title" id="wmTitle"><span class="wm-bolt">⚡</span>スロット発電所</div>
+    <p class="wm-lead">きみは 小さな はつでん所の 所長！<br>レバーを ひいて、リールを そろえて、<br>町に 電気を とどけよう。</p>
+    <div class="wm-rules">
+      <div class="wm-rule"><b>1</b><span>レバーを ひくと、3つの リールが まわるよ</span></div>
+      <div class="wm-rule"><b>2</b><span>とまった 絵柄の「はつでん量」が 電力に くわわる</span></div>
+      <div class="wm-rule"><b>3</b><span>同じ 絵柄が 2つで ×2、3つ そろうと 大当たり ×10！</span></div>
+    </div>
+    <div class="wm-syms">
+      <div class="wm-sym"><svg viewBox="0 0 100 100"><use href="#sym-sky"/></svg><span>空</span><small>0</small></div>
+      <div class="wm-sym"><svg viewBox="0 0 100 100"><use href="#sym-sun"/></svg><span>太陽</span><small>1</small></div>
+      <div class="wm-sym"><svg viewBox="0 0 100 100"><use href="#sym-wind"/></svg><span>風車</span><small>3</small></div>
+    </div>
+    <button class="btn btn-primary btn-big" id="btnWelcomeStart" type="button">はじめる！</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovOffline">
+  <div class="modal offline" role="dialog" aria-modal="true" aria-labelledby="omTitle">
+    <div class="om-icon">🌙</div>
+    <h2 id="omTitle">おかえりなさい！</h2>
+    <p id="offlineText">るすの あいだに、蓄電池が はつでんしてくれたよ。</p>
+    <div class="om-gain" id="offlineGain">+0 kW</div>
+    <p class="om-note" id="offlineNote"></p>
+    <button class="btn btn-gold btn-big" id="btnOfflineOk" type="button">うけとる！</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovPrestige">
+  <div class="modal prestige" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="pm-icon">🏙️⚡</div>
+    <h2 id="pmTitle">町に 送電する？</h2>
+    <p class="pm-lead">発電所が 大きくなった！<br>町に 電気を とどけよう。</p>
+    <ul class="pm-list">
+      <li class="bad">電力と 設備は リセット</li>
+      <li class="good">送電実績 <b id="pmPts">+10</b></li>
+      <li class="good">はつでん量 永続ボーナス <b id="pmBonus">×2.0</b></li>
+      <li class="good" id="pmUnlock"></li>
+    </ul>
+    <div class="pm-btns">
+      <button class="btn btn-ghost" id="btnPrestigeCancel" type="button">やめる</button>
+      <button class="btn btn-gold" id="btnPrestigeGo" type="button">送電する！</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovHelp">
+  <div class="modal help" role="dialog" aria-modal="true" aria-labelledby="hmTitle">
+    <h2 id="hmTitle">あそびかた</h2>
+    <div class="help-body">
+      <p><b>1. レバーを ひく</b><br>3つの リールが まわって、じゅんばんに とまるよ。とまった 絵柄の「はつでん量」の 合計が 電力に くわわる。</p>
+      <p><b>2. そろえると おいしい</b><br>同じ 絵柄が 2つで ×2、3つ そろうと 大当たりで ×10！ 空は はつでん量 0 だけど、2つ そろうと ほかの 絵柄が ×2に なるよ。</p>
+      <p><b>3. 設備を 育てる</b><br>発電タービン、変圧器、リールモーター、蓄電池。研究で 波・雷・虹の 絵柄も ふえる。</p>
+      <p><b>4. 町に 送電する</b><br>累計 100万 kW はつでんすると 送電できる。電力と 設備は リセットに なるけど、送電実績で はつでん量が ずっと アップ！</p>
+    </div>
+    <button class="btn btn-primary btn-big" id="btnHelpClose" type="button">とじる</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovReset">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <h2 id="rmTitle">データを ぜんぶ けす？</h2>
+    <p class="pm-lead">電力・設備・送電実績・実績が ぜんぶ きえて、さいしょからに なるよ。もどせないよ。</p>
+    <div class="pm-btns">
+      <button class="btn btn-ghost" id="btnResetCancel" type="button">やめる</button>
+      <button class="btn btn-primary" id="btnResetGo" type="button">けす</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p style="text-align:center;padding:20px">このゲームを あそぶには JavaScript を オンに してね。</p></noscript>
+
+<script>
+/* =========================================================
+   スロット発電所  -  game logic
+   ========================================================= */
+(function () {
+'use strict';
+
+/* ---------- 定数 ---------- */
+var SAVE_KEY = 'slotPowerPlant.save.v1';
+var MANUAL_CYCLE = 1.5;              // 手動レバーの目安間かく（秒）
+var PRESTIGE_THRESHOLD = 1e6;        // 送電できる累計発電量
+var OFFLINE_MIN_SEC = 30;            // これ以上 時間がたっていたらオフライン発電
+var OFFLINE_EFF = 0.5;               // オフライン効率 50%
+
+var SYMBOLS = {
+  sky:     { name: '空',   value: 0,   weight: 30,  kana: 'そら' },
+  sun:     { name: '太陽', value: 1,   weight: 45,  kana: 'たいよう' },
+  wind:    { name: '風車', value: 3,   weight: 25,  kana: 'かざぐるま' },
+  wave:    { name: '波',   value: 10,  weight: 10,  kana: 'なみ' },
+  thunder: { name: '雷',   value: 50,  weight: 4.5, kana: 'かみなり' },
+  rainbow: { name: '虹',   value: 500, weight: 0.5, kana: 'にじ' }
+};
+var SYMBOL_ORDER = ['sky', 'sun', 'wind', 'wave', 'thunder', 'rainbow'];
+var EXTRA_SYMBOLS = ['wave', 'thunder', 'rainbow'];
+
+var MILESTONES = [
+  { grid: 15, level: 1, label: '波' },
+  { grid: 30, level: 2, label: '雷' },
+  { grid: 75, level: 3, label: '虹' }
+];
+
+var BATTERY_HOURS = [0, 2, 4, 6, 8];
+var MOTOR_MAX = 20;
+var RESEARCH_COSTS = [80, 1500, 15000, 120000, 800000, 4000000, 20000000, 100000000, 500000000];
+var BATTERY_COSTS = [400, 3000, 20000, 120000];
+
+var COST = {
+  turbine: function (n) { return Math.ceil(6 * Math.pow(1.05, n)); },
+  transformer: function (n) { return Math.ceil(80 * Math.pow(1.20, n)); },
+  motor: function (n) { return Math.ceil(100 * Math.pow(1.25, n)); },
+  battery: function (n) { return BATTERY_COSTS[n] == null ? Infinity : BATTERY_COSTS[n]; },
+  research: function (n) { return RESEARCH_COSTS[n] == null ? Infinity : RESEARCH_COSTS[n]; }
+};
+
+function motorInterval(lv) {
+  return lv > 0 ? Math.max(0.7, 5.0 / (1 + 0.35 * (lv - 1))) : Infinity;
+}
+
+var FAC_DEFS = [
+  { id: 'turbine',     name: '発電タービン', icon: 'ic-turbine',     max: 9999, desc: 'レバーを ひくたび、はつでん量が ＋1。' },
+  { id: 'transformer', name: '変圧器',       icon: 'ic-transformer', max: 9999, desc: 'はつでん量が ぜんぶ ×1.1（レベルごと）。高いけど こうかは ばつぐん！' },
+  { id: 'motor',       name: 'リールモーター', icon: 'ic-motor',     max: MOTOR_MAX, desc: 'レバーを ひかなくても じどうで回る。レベルで 間かくが みじかくなる。' },
+  { id: 'battery',     name: '蓄電池',       icon: 'ic-battery',     max: 4, desc: 'ゲームを とじている間も はつでん。さいだい8時間ぶん・こうりつ50%。' }
+];
+
+var RES_DEFS = [
+  { name: '波の研究',   icon: 'sym-wave',    desc: '波の 絵柄が リールに くわわる（はつでん量10・でやすさ10%）。' },
+  { name: '雷の研究',   icon: 'sym-thunder', desc: '雷の 絵柄が くわわる（はつでん量50・でやすさ4.5%）。' },
+  { name: '虹の研究',   icon: 'sym-rainbow', desc: '虹の 絵柄が くわわる（はつでん量500・でやすさ0.5%）。めったに 出ない 大物！' },
+  { name: '空よけ I',   icon: 'ic-skyban',   desc: '空の 絵柄の 出る確率を 2% へらす。' },
+  { name: '空よけ II',  icon: 'ic-skyban',   desc: '空の 絵柄の 出る確率を さらに 2% へらす。' },
+  { name: '空よけ III', icon: 'ic-skyban',   desc: '空の 絵柄の 出る確率を さらに 2% へらす。' },
+  { name: '空よけ IV',  icon: 'ic-skyban',   desc: '空の 絵柄の 出る確率を さらに 2% へらす。' },
+  { name: '空よけ V',   icon: 'ic-skyban',   desc: '空の 絵柄の 出る確率を さらに 2% へらす。' },
+  { name: '空よけ VI',  icon: 'ic-skyban',   desc: '空の 絵柄の 出る確率を さらに 2% へらす。' }
+];
+
+var ACHIEVEMENTS = [
+  { id: 'first_spin',    icon: '🎰', name: 'はじめてのレバー',     desc: 'レバーを 1回 ひいた' },
+  { id: 'first_jackpot', icon: '🎉', name: 'はじめての大当たり',   desc: '絵柄を 3つ そろえた' },
+  { id: 'power_100',     icon: '⚡', name: 'はつでん 100 kW',     desc: 'ぜんぶで 100 kW はつでん' },
+  { id: 'power_1e4',     icon: '🔋', name: 'はつでん 1万 kW',     desc: 'ぜんぶで 1万 kW はつでん' },
+  { id: 'power_1e6',     icon: '🏙️', name: 'はつでん 100万 kW',   desc: 'ぜんぶで 100万 kW はつでん' },
+  { id: 'power_1e9',     icon: '🌏', name: 'はつでん 10億 kW',    desc: 'ぜんぶで 10億 kW はつでん' },
+  { id: 'spins_100',     icon: '🔄', name: '100回 まわした',      desc: 'レバーを 100回 ひいた' },
+  { id: 'turbine_10',    icon: '⚙️', name: 'タービン Lv10',       desc: '発電タービンを Lv10 にした' },
+  { id: 'transformer_5', icon: '🔌', name: '変圧器 Lv5',          desc: '変圧器を Lv5 にした' },
+  { id: 'motor_first',   icon: '🚀', name: 'じどう回転スタート',   desc: 'リールモーターを 買った' },
+  { id: 'battery_first', icon: '🔋', name: '蓄電池を 買った',      desc: 'とじている間も はつでんできる' },
+  { id: 'offline_first', icon: '🌙', name: 'おつかれさま！',       desc: 'るすの間の はつでんを うけとった' },
+  { id: 'rainbow_seen',  icon: '🌈', name: '虹に であった',        desc: '虹の絵柄が リールに でた' },
+  { id: 'rainbow_triple', icon: '👑', name: '虹を そろえた',       desc: '虹を 3つ そろえた（伝説！）' },
+  { id: 'thunder_triple', icon: '🌩️', name: '雷を そろえた',      desc: '雷を 3つ そろえた' },
+  { id: 'research_all',  icon: '🔬', name: '研究マスター',         desc: '絵柄の研究を ぜんぶ おえた' },
+  { id: 'prestige_first', icon: '🏗️', name: 'はじめての 送電',    desc: '町に 電気を とどけた' },
+  { id: 'prestige_3',    icon: '🏆', name: '送電マスター',         desc: '送電を 3回 した' },
+  { id: 'jackpot_10',    icon: '🎊', name: '大当たり 10回',        desc: '大当たりを 10回 出した' }
+];
+var ACH_MAP = {};
+ACHIEVEMENTS.forEach(function (a) { ACH_MAP[a.id] = a; });
+
+/* ---------- 数値の表示 ---------- */
+function trimNum(x) {
+  if (x >= 100) return String(Math.round(x));
+  if (x >= 10) return x.toFixed(1).replace(/\.0$/, '');
+  return x.toFixed(2).replace(/\.?0+$/, '');
+}
+function fmt(n) {
+  if (n == null || !isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 10000) return String(Math.floor(n + 1e-9));
+  if (n >= 1e20) return n.toExponential(2).replace('e+', 'e');
+  var units = [[1e16, '京'], [1e12, '兆'], [1e8, '億'], [1e4, '万']];
+  for (var i = 0; i < units.length; i++) {
+    if (n >= units[i][0]) return trimNum(n / units[i][0]) + units[i][1];
+  }
+  return String(Math.floor(n));
+}
+function fmtFloor(n) {
+  if (n == null || !isFinite(n)) return '∞';
+  if (n < 10000) return String(Math.floor(n + 1e-9));
+  if (n >= 1e20) return n.toExponential(2).replace('e+', 'e');
+  var units = [[1e16, '京'], [1e12, '兆'], [1e8, '億'], [1e4, '万']];
+  for (var i = 0; i < units.length; i++) {
+    if (n >= units[i][0]) {
+      var x = Math.floor(n / units[i][0] * 100) / 100;
+      return trimNum(x) + units[i][1];
+    }
+  }
+  return String(Math.floor(n));
+}
+function fmtDur(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h > 0) return h + '時間' + m + '分';
+  if (m > 0) return m + '分';
+  return s + '秒';
+}
+
+/* ---------- 状態 ---------- */
+function defaultState() {
+  return {
+    v: 1,
+    power: 0, runEarned: 0, lifetime: 0,
+    spins: 0, jackpots: 0, bestHit: 0,
+    turbine: 0, transformer: 0, motor: 0, battery: 0, research: 0,
+    grid: 0, prestiges: 0,
+    ach: {}, muted: false, seenWelcome: false,
+    lastSeen: Date.now(), startedAt: Date.now(), offlineTotal: 0
+  };
+}
+var state = defaultState();
+var NUM_KEYS = ['power', 'runEarned', 'lifetime', 'spins', 'jackpots', 'bestHit', 'turbine', 'transformer', 'motor', 'battery', 'research', 'grid', 'prestiges', 'lastSeen', 'startedAt', 'offlineTotal'];
+
+function load() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return false;
+    var base = defaultState();
+    var out = base;
+    for (var k in base) { if (d[k] !== undefined && d[k] !== null) out[k] = d[k]; }
+    NUM_KEYS.forEach(function (k) { var v = Number(out[k]); out[k] = (isFinite(v) && v >= 0) ? v : base[k]; });
+    out.turbine = Math.floor(out.turbine);
+    out.transformer = Math.floor(out.transformer);
+    out.motor = Math.min(MOTOR_MAX, Math.floor(out.motor));
+    out.battery = Math.min(4, Math.floor(out.battery));
+    out.research = Math.min(RESEARCH_COSTS.length, Math.floor(out.research));
+    out.grid = Math.floor(out.grid);
+    out.prestiges = Math.floor(out.prestiges);
+    out.spins = Math.floor(out.spins);
+    out.jackpots = Math.floor(out.jackpots);
+    if (typeof out.ach !== 'object' || out.ach === null) out.ach = {};
+    out.muted = !!out.muted;
+    out.seenWelcome = !!out.seenWelcome;
+    state = out;
+    return true;
+  } catch (e) { return false; }
+}
+function save() {
+  try {
+    state.lastSeen = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) { /* ストレージがつかえない時はしずかに続行 */ }
+}
+var saveTimer = null;
+function saveSoon() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(function () { saveTimer = null; save(); }, 400);
+}
+
+/* ---------- 計算 ---------- */
+function freeForGrid(g) {
+  var lv = 0;
+  for (var i = 0; i < MILESTONES.length; i++) if (g >= MILESTONES[i].grid) lv = MILESTONES[i].level;
+  return lv;
+}
+function freeResearch() { return freeForGrid(state.grid); }
+function effResearch() { return Math.max(state.research, freeResearch()); }
+function gridMult() { return 1 + 0.1 * state.grid; }
+function transformerMult() { return Math.pow(1.1, state.transformer); }
+
+function getWeights() {
+  var eff = effResearch();
+  var unlocked = ['sun', 'wind'];
+  var extraSum = 0;
+  for (var i = 0; i < EXTRA_SYMBOLS.length; i++) {
+    if (eff >= i + 1) { unlocked.push(EXTRA_SYMBOLS[i]); extraSum += SYMBOLS[EXTRA_SYMBOLS[i]].weight; }
+  }
+  var raw = {};
+  unlocked.forEach(function (s) { raw[s] = SYMBOLS[s].weight; });
+  raw.sky = Math.max(3, SYMBOLS.sky.weight - extraSum - 2 * Math.max(0, eff - 3));
+  var tot = 0;
+  for (var k in raw) tot += raw[k];
+  var p = {};
+  for (var k2 in raw) p[k2] = raw[k2] / tot;
+  return { p: p, raw: raw, unlocked: unlocked, eff: eff, total: tot };
+}
+
+function matchMult(a, b, c) {
+  if (a === b && b === c) return a === 'sky' ? 1 : 10;
+  if (a === b || b === c || a === c) return 2;
+  return 1;
+}
+function spinGainFor(a, b, c) {
+  var sum = SYMBOLS[a].value + SYMBOLS[b].value + SYMBOLS[c].value;
+  return (sum * matchMult(a, b, c) + state.turbine) * transformerMult() * gridMult();
+}
+
+var avgCache = { key: '', val: 0 };
+function avgSpinGain() {
+  var key = state.turbine + '|' + state.transformer + '|' + effResearch() + '|' + state.grid;
+  if (avgCache.key === key) return avgCache.val;
+  var p = getWeights().p;
+  var syms = Object.keys(p);
+  var e = 0;
+  for (var i = 0; i < syms.length; i++) {
+    for (var j = 0; j < syms.length; j++) {
+      for (var k = 0; k < syms.length; k++) {
+        var a = syms[i], b = syms[j], c = syms[k];
+        var pr = p[a] * p[b] * p[c];
+        if (pr > 0) e += pr * spinGainFor(a, b, c);
+      }
+    }
+  }
+  avgCache = { key: key, val: e };
+  return e;
+}
+function spinRate() {
+  return 1 / MANUAL_CYCLE + (state.motor > 0 ? 1 / motorInterval(state.motor) : 0);
+}
+function perSecond() { return avgSpinGain() * spinRate(); }
+function batteryCapSec() { return BATTERY_HOURS[state.battery] * 3600; }
+
+function prestigePoints() { return Math.floor(Math.sqrt(state.runEarned / 10000)); }
+function canPrestige() { return state.runEarned >= PRESTIGE_THRESHOLD && prestigePoints() >= 1; }
+
+/* ---------- サウンド（WebAudioで合成） ---------- */
+var Sound = (function () {
+  var ctx = null, master = null;
+  function ensure() {
+    if (state.muted) return null;
+    try {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.5;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+      return ctx;
+    } catch (e) { return null; }
+  }
+  function unlock() { ensure(); }
+  function tone(freq, dur, o) {
+    var c = ensure(); if (!c) return;
+    o = o || {};
+    try {
+      var t0 = c.currentTime + (o.when || 0);
+      var type = o.type || 'sine';
+      var gain = o.gain == null ? 0.18 : o.gain;
+      var attack = o.attack == null ? 0.006 : o.attack;
+      var osc = c.createOscillator(), g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.slide), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + attack);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + dur);
+      osc.connect(g); g.connect(master);
+      osc.start(t0); osc.stop(t0 + attack + dur + 0.05);
+    } catch (e) {}
+  }
+  function noise(dur, o) {
+    var c = ensure(); if (!c) return;
+    o = o || {};
+    try {
+      var t0 = c.currentTime + (o.when || 0);
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var f = c.createBiquadFilter();
+      f.type = o.type || 'bandpass';
+      f.frequency.value = o.freq || 1800;
+      f.Q.value = o.q == null ? 0.9 : o.q;
+      var g = c.createGain();
+      g.gain.setValueAtTime(o.gain == null ? 0.15 : o.gain, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t0);
+    } catch (e) {}
+  }
+  var api = {
+    unlock: unlock,
+    lever: function () {
+      noise(0.06, { freq: 2600, gain: 0.32, q: 1.2 });
+      tone(260, 0.09, { type: 'square', gain: 0.09, slide: 110 });
+      noise(0.04, { freq: 900, gain: 0.24, when: 0.02 });
+    },
+    tick: function (quiet) { noise(0.022, { freq: 3400, gain: quiet ? 0.05 : 0.09 }); },
+    stop: function (i) {
+      noise(0.07, { freq: 620, gain: 0.26, q: 0.7 });
+      tone(190 - i * 22, 0.12, { type: 'triangle', gain: 0.22, slide: 80 });
+    },
+    gain: function (amount) {
+      var big = amount >= 500, mid = amount >= 40;
+      var base = big ? [784, 988, 1175, 1568] : (mid ? [784, 988, 1319] : [988, 1319]);
+      for (var i = 0; i < base.length; i++) tone(base[i], 0.09, { type: 'square', gain: big ? 0.07 : 0.05, when: i * 0.055 });
+    },
+    miss: function () { tone(220, 0.14, { type: 'sine', gain: 0.07, slide: 150 }); },
+    sparkle: function () {
+      [1568, 2093, 2637].forEach(function (f, i) { tone(f, 0.12, { type: 'sine', gain: 0.05, when: i * 0.05 }); });
+    },
+    buy: function () { tone(660, 0.07, { type: 'triangle', gain: 0.16 }); tone(990, 0.12, { type: 'triangle', gain: 0.16, when: 0.07 }); },
+    deny: function () { tone(170, 0.13, { type: 'square', gain: 0.06, slide: 110 }); },
+    achieve: function () { tone(880, 0.09, { type: 'triangle', gain: 0.13 }); tone(1319, 0.18, { type: 'triangle', gain: 0.13, when: 0.09 }); },
+    jackpot: function (auto) {
+      var notes = auto ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093];
+      var step = auto ? 0.06 : 0.085;
+      notes.forEach(function (f, i) {
+        tone(f, 0.16, { type: 'triangle', gain: 0.16, when: i * step });
+        tone(f / 2, 0.16, { type: 'square', gain: 0.04, when: i * step });
+      });
+      noise(auto ? 0.25 : 0.5, { freq: 6500, gain: 0.08, q: 0.5, type: 'highpass', when: notes.length * step });
+      if (!auto) {
+        var t = notes.length * step;
+        tone(1046.5, 0.5, { type: 'triangle', gain: 0.14, when: t });
+        tone(1318.5, 0.5, { type: 'triangle', gain: 0.1, when: t });
+        tone(1568, 0.5, { type: 'triangle', gain: 0.1, when: t });
+      }
+    },
+    rainbow: function (auto) {
+      var notes = [1046.5, 1318.5, 1568, 2093, 2637, 3136, 4186];
+      notes.forEach(function (f, i) {
+        tone(f, 0.22, { type: 'sine', gain: 0.12, when: i * 0.07 });
+        tone(f * 0.5, 0.2, { type: 'triangle', gain: 0.06, when: i * 0.07 });
+      });
+      noise(0.7, { freq: 7000, gain: 0.09, q: 0.4, type: 'highpass', when: 0.3 });
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { tone(f, 0.7, { type: 'triangle', gain: 0.1, when: 0.55 }); });
+    },
+    prestige: function () {
+      tone(220, 0.7, { type: 'sawtooth', gain: 0.06, slide: 1760 });
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, 0.4, { type: 'triangle', gain: 0.12, when: 0.35 + i * 0.09 }); });
+      noise(0.5, { freq: 5000, gain: 0.07, type: 'highpass', when: 0.6 });
+    },
+    startTicks: function (ms, quiet) {
+      if (state.muted) return function () {};
+      var id = setInterval(function () { api.tick(quiet); }, ms);
+      return function () { clearInterval(id); };
+    },
+    debug: function () { return { hasCtx: !!ctx, ctxState: ctx ? ctx.state : 'none', muted: state.muted }; }
+  };
+  return api;
+})();
+
+/* ---------- DOM ---------- */
+function $(id) { return document.getElementById(id); }
+var el = {
+  powerNum: $('powerNum'), perSec: $('perSec'), bonusTag: $('bonusTag'),
+  goalWrap: $('goalWrap'), goalLeft: $('goalLeft'), goalFill: $('goalFill'),
+  btnPrestige: $('btnPrestige'), prestigeNote: $('prestigeNote'),
+  town: $('town'), machine: $('machine'), reels: $('reels'), result: $('resultLine'),
+  lever: $('lever'), floatGain: $('floatGain'), banner: $('jackpotBanner'),
+  jbSmall: $('jbSmall'), jbBig: $('jbBig'), jbSub: $('jbSub'),
+  confetti: $('confetti'), toasts: $('toasts'),
+  btnHelp: $('btnHelp'), btnMute: $('btnMute'),
+  facList: $('facList'), probList: $('probList'), resList: $('resList'),
+  statsBox: $('statsBox'), achGrid: $('achGrid'), achCount: $('achCount'), btnReset: $('btnReset')
+};
+var reelEls = Array.prototype.slice.call(el.reels.querySelectorAll('.reel'));
+
+/* ---------- 町のイラスト（SVGを生成） ---------- */
+var townBuildings = [];
+function buildTown() {
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 360 78');
+  svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+  function add(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  /* 太陽 */
+  var sun = add('g', {});
+  add('circle', { cx: 316, cy: 14, r: 9, fill: '#ffd23f', stroke: '#4a3226', 'stroke-width': 2.4 }, sun);
+  for (var a = 0; a < 8; a++) {
+    var ang = a * Math.PI / 4;
+    add('line', {
+      x1: (316 + Math.cos(ang) * 12).toFixed(1), y1: (14 + Math.sin(ang) * 12).toFixed(1),
+      x2: (316 + Math.cos(ang) * 16).toFixed(1), y2: (14 + Math.sin(ang) * 16).toFixed(1),
+      stroke: '#ff9f1c', 'stroke-width': 2.6, 'stroke-linecap': 'round'
+    }, sun);
+  }
+  /* 雲 */
+  function cloud(x, y, s, cls) {
+    var g = add('g', { 'class': 'cloud ' + (cls || ''), transform: 'translate(' + x + ' ' + y + ') scale(' + s + ')' });
+    add('path', {
+      d: 'M-18 6 C-26 6 -28 -2 -21 -5 C-20 -13 -8 -15 -3 -9 C3 -17 18 -15 19 -5 C27 -5 28 6 20 6 Z',
+      fill: '#ffffff', stroke: '#7fb6d9', 'stroke-width': 2.2, 'stroke-linejoin': 'round', opacity: '.95'
+    }, g);
+  }
+  cloud(52, 16, 0.8, 'c1');
+  cloud(150, 10, 0.62, 'c2');
+  cloud(240, 18, 0.5, 'c3');
+
+  /* 丘 */
+  add('path', { d: 'M0 68 Q50 56 110 64 T230 60 T360 66 L360 78 L0 78 Z', fill: '#b9e59c', stroke: '#4a3226', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+
+  /* 発電所（いつもある） */
+  var plant = add('g', { 'class': 'bld' });
+  /* 煙突 */
+  add('rect', { x: 20, y: 24, width: 13, height: 42, rx: 2, fill: '#d7dfe8', stroke: '#4a3226', 'stroke-width': 2.2 }, plant);
+  add('rect', { x: 18, y: 21, width: 17, height: 6, rx: 2, fill: '#e8503a', stroke: '#4a3226', 'stroke-width': 2.2 }, plant);
+  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plant);
+  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke s2', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plant);
+  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke s3', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plant);
+  /* 建物 */
+  add('rect', { x: 12, y: 46, width: 60, height: 22, rx: 3, fill: '#ffb74d', stroke: '#4a3226', 'stroke-width': 2.4 }, plant);
+  add('path', { d: 'M12 47 L42 34 L72 47 Z', fill: '#e8503a', stroke: '#4a3226', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, plant);
+  add('rect', { x: 18, y: 53, width: 11, height: 9, rx: 1.5, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6 }, plant);
+  add('rect', { x: 55, y: 53, width: 11, height: 9, rx: 1.5, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6 }, plant);
+  add('rect', { x: 36, y: 55, width: 12, height: 13, rx: 2, fill: '#7a4a2a', stroke: '#4a3226', 'stroke-width': 1.8 }, plant);
+  add('path', { d: 'M44 39 L37 48 L42 48 L40 54 L49 45 L44 45 Z', fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, plant);
+
+  /* 建物データ: x, w, h, color, roofColor, roof('gable'|'flat'), need */
+  var defs = [
+    { x: 80,  w: 26, h: 18, c: '#ffcc80', r: '#e57373', t: 'gable', need: 0 },
+    { x: 110, w: 22, h: 27, c: '#90caf9', r: '#5c6bc0', t: 'flat',  need: 120 },
+    { x: 136, w: 26, h: 17, c: '#f48fb1', r: '#ad1457', t: 'gable', need: 600 },
+    { x: 166, w: 24, h: 33, c: '#a5d6a7', r: '#388e3c', t: 'flat',  need: 3000 },
+    { x: 194, w: 26, h: 22, c: '#ffe082', r: '#f57c00', t: 'gable', need: 12000 },
+    { x: 224, w: 22, h: 38, c: '#b39ddb', r: '#5e35b1', t: 'flat',  need: 50000 },
+    { x: 250, w: 30, h: 20, c: '#80deea', r: '#00838f', t: 'gable', need: 150000 },
+    { x: 284, w: 26, h: 31, c: '#ffab91', r: '#bf360c', t: 'flat',  need: 400000 },
+    { x: 314, w: 28, h: 23, c: '#fff59d', r: '#f9a825', t: 'gable', need: 700000 }
+  ];
+  defs.forEach(function (d) {
+    var g = add('g', { 'class': 'bld off' });
+    var top = 68 - d.h;
+    if (d.t === 'gable') {
+      add('path', { d: 'M' + (d.x - 3) + ' ' + (top + 1) + ' L' + (d.x + d.w / 2) + ' ' + (top - 10) + ' L' + (d.x + d.w + 3) + ' ' + (top + 1) + ' Z', fill: d.r, stroke: '#4a3226', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
+    } else {
+      add('rect', { x: d.x - 2, y: top - 4, width: d.w + 4, height: 5, rx: 1.5, fill: d.r, stroke: '#4a3226', 'stroke-width': 2.2 }, g);
+    }
+    add('rect', { x: d.x, y: top, width: d.w, height: d.h, rx: 2, fill: d.c, stroke: '#4a3226', 'stroke-width': 2.2 }, g);
+    /* まど */
+    var cols = Math.max(1, Math.floor((d.w - 6) / 9));
+    var rows = Math.max(1, Math.floor((d.h - 8) / 10));
+    var gapX = (d.w - cols * 5) / (cols + 1);
+    for (var rr = 0; rr < rows; rr++) {
+      for (var cc = 0; cc < cols; cc++) {
+        var wx = d.x + gapX + cc * (5 + gapX);
+        var wy = top + 5 + rr * 10;
+        add('rect', { x: wx.toFixed(1), y: wy.toFixed(1), width: 5, height: 6, rx: 1, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.3, 'class': 'win' }, g);
+      }
+    }
+    svg.appendChild(g);
+    townBuildings.push({ g: g, need: d.need });
+  });
+
+  /* 地面 */
+  add('rect', { x: 0, y: 67, width: 360, height: 11, fill: '#8fd27a' });
+  add('line', { x1: 0, y1: 67, x2: 360, y2: 67, stroke: '#4a3226', 'stroke-width': 2.4 });
+
+  el.town.appendChild(svg);
+}
+function updateTown() {
+  var e = state.runEarned;
+  for (var i = 0; i < townBuildings.length; i++) {
+    var b = townBuildings[i];
+    var on = e >= b.need;
+    if (on === b.g.classList.contains('off')) b.g.classList.toggle('off', !on);
+  }
+}
+
+/* ---------- 小さなUIヘルパー ---------- */
+var ui = { fac: {}, res: [], prob: {}, ach: {}, stats: {} };
+function svgUse(id) { return '<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#' + id + '"></use></svg>'; }
+function setHTML(node, html) { if (node._h !== html) { node.innerHTML = html; node._h = html; } }
+function openOverlay(id) { var o = $(id); if (o) o.classList.add('show'); }
+function closeOverlay(id) { var o = $(id); if (o) o.classList.remove('show'); }
+function anyModalOpen() { return !!document.querySelector('.overlay.show'); }
+
+/* ---------- トースト ---------- */
+var toastQueue = [], toastBusy = false;
+function toast(html, icon) {
+  toastQueue.push({ html: html, icon: icon || '' });
+  if (!toastBusy) nextToast();
+}
+function nextToast() {
+  var item = toastQueue.shift();
+  if (!item) { toastBusy = false; return; }
+  toastBusy = true;
+  var d = document.createElement('div');
+  d.className = 'toast';
+  d.innerHTML = (item.icon ? '<span class="t-ico">' + item.icon + '</span>' : '') + '<span>' + item.html + '</span>';
+  el.toasts.appendChild(d);
+  setTimeout(function () { d.remove(); nextToast(); }, 2750);
+}
+
+/* ---------- 実績 ---------- */
+function unlock(id) {
+  if (state.ach[id]) return false;
+  var def = ACH_MAP[id];
+  if (!def) return false;
+  state.ach[id] = Date.now();
+  toast('実績 かいじょう！「' + def.name + '」', def.icon);
+  Sound.achieve();
+  saveSoon();
+  return true;
+}
+function checkAchievements() {
+  if (state.spins >= 1) unlock('first_spin');
+  if (state.jackpots >= 1) unlock('first_jackpot');
+  if (state.lifetime >= 100) unlock('power_100');
+  if (state.lifetime >= 1e4) unlock('power_1e4');
+  if (state.lifetime >= 1e6) unlock('power_1e6');
+  if (state.lifetime >= 1e9) unlock('power_1e9');
+  if (state.spins >= 100) unlock('spins_100');
+  if (state.turbine >= 10) unlock('turbine_10');
+  if (state.transformer >= 5) unlock('transformer_5');
+  if (state.motor >= 1) unlock('motor_first');
+  if (state.battery >= 1) unlock('battery_first');
+  if (effResearch() >= RES_DEFS.length) unlock('research_all');
+  if (state.prestiges >= 1) unlock('prestige_first');
+  if (state.prestiges >= 3) unlock('prestige_3');
+  if (state.jackpots >= 10) unlock('jackpot_10');
+}
+
+/* ---------- 電力の加算 ---------- */
+function addPower(amount) {
+  if (!(amount > 0)) return;
+  state.power += amount;
+  state.runEarned += amount;
+  state.lifetime += amount;
+  updateTown();
+  saveSoon();
+}
+
+/* ---------- 設備タブ ---------- */
+function buildFacilities() {
+  FAC_DEFS.forEach(function (def) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = def.id;
+    card.innerHTML =
+      '<div class="card-icon">' + svgUse(def.icon) + '</div>' +
+      '<div class="card-main">' +
+        '<div class="card-head"><span class="card-name">' + def.name + '</span><span class="lv">Lv 0</span></div>' +
+        '<div class="card-desc">' + def.desc + '</div>' +
+        '<div class="card-effect"></div>' +
+      '</div>' +
+      '<button class="buy" type="button"></button>';
+    el.facList.appendChild(card);
+    var refs = { root: card, lv: card.querySelector('.lv'), effect: card.querySelector('.card-effect'), btn: card.querySelector('.buy') };
+    refs.btn.addEventListener('click', function () { buyFacility(def.id); });
+    ui.fac[def.id] = refs;
+  });
+}
+function facEffectHTML(id) {
+  var lv = state[id];
+  if (id === 'turbine') {
+    return '<span class="now">いま ＋' + lv + '</span><span class="arrow">→</span>つぎ ＋' + (lv + 1);
+  }
+  if (id === 'transformer') {
+    return '<span class="now">いま ×' + Math.pow(1.1, lv).toFixed(2) + '</span><span class="arrow">→</span>つぎ ×' + Math.pow(1.1, lv + 1).toFixed(2);
+  }
+  if (id === 'motor') {
+    if (lv <= 0) return 'つぎ: ' + motorInterval(1).toFixed(1) + '秒ごとに じどう回転';
+    if (lv >= MOTOR_MAX) return '<span class="now">いま ' + motorInterval(lv).toFixed(1) + '秒ごと（さいこう！）</span>';
+    return '<span class="now">いま ' + motorInterval(lv).toFixed(1) + '秒ごと</span><span class="arrow">→</span>つぎ ' + motorInterval(lv + 1).toFixed(1) + '秒ごと';
+  }
+  if (id === 'battery') {
+    if (lv <= 0) return 'つぎ: さいだい 2時間ぶん ためる（こうりつ50%）';
+    if (lv >= 4) return '<span class="now">いま さいだい8時間ぶん（さいこう！）</span>';
+    return '<span class="now">いま ' + BATTERY_HOURS[lv] + '時間ぶん</span><span class="arrow">→</span>つぎ ' + BATTERY_HOURS[lv + 1] + '時間ぶん';
+  }
+  return '';
+}
+function updateFacilities() {
+  FAC_DEFS.forEach(function (def) {
+    var r = ui.fac[def.id], lv = state[def.id], maxed = lv >= def.max, cost = COST[def.id](lv);
+    r.lv.textContent = 'Lv ' + lv;
+    r.lv.classList.toggle('max', maxed);
+    setHTML(r.effect, facEffectHTML(def.id));
+    if (maxed) {
+      r.btn.disabled = true;
+      r.btn.className = 'buy';
+      setHTML(r.btn, 'さいこうレベル！');
+    } else {
+      var afford = state.power >= cost;
+      r.btn.disabled = !afford;
+      r.btn.className = 'buy' + (afford ? ' afford' : '');
+      setHTML(r.btn, '<span class="cost">' + fmtFloor(cost) + ' kW</span> で 買う');
+    }
+  });
+}
+function buyFacility(id, silent) {
+  var def = null;
+  for (var i = 0; i < FAC_DEFS.length; i++) if (FAC_DEFS[i].id === id) def = FAC_DEFS[i];
+  if (!def) return false;
+  var lv = state[id];
+  if (lv >= def.max) return false;
+  var cost = COST[id](lv);
+  if (state.power < cost) { if (!silent) Sound.deny(); return false; }
+  state.power -= cost;
+  state[id] = lv + 1;
+  avgCache.key = '';
+  Sound.buy();
+  if (id === 'motor' && lv === 0) toast('リールモーターが うごき出した！ じどうで 回るよ', '🚀');
+  if (id === 'battery' && lv === 0) toast('蓄電池を 買った！ とじている間も はつでんするよ', '🔋');
+  checkAchievements();
+  save();
+  refreshDynamic();
+  return true;
+}
+
+/* ---------- 研究タブ ---------- */
+function buildResearch() {
+  RES_DEFS.forEach(function (def, i) {
+    var card = document.createElement('div');
+    card.className = 'card res';
+    card.innerHTML =
+      '<div class="card-icon">' + svgUse(def.icon) + '</div>' +
+      '<div class="card-main">' +
+        '<div class="card-head"><span class="card-name">' + def.name + '</span><span class="lv res-tag"></span></div>' +
+        '<div class="card-desc">' + def.desc + '</div>' +
+      '</div>' +
+      '<button class="buy" type="button"></button>';
+    el.resList.appendChild(card);
+    var refs = { root: card, tag: card.querySelector('.res-tag'), btn: card.querySelector('.buy') };
+    refs.btn.addEventListener('click', function () { buyResearch(); });
+    ui.res.push(refs);
+  });
+}
+function updateResearch() {
+  var eff = effResearch(), free = freeResearch();
+  ui.res.forEach(function (r, i) {
+    var tag, tagCls, btnCls, btnHTML, disabled = true;
+    if (i < eff) {
+      tag = i < free ? '⚡ 解放ずみ' : '✔ 研究ずみ';
+      tagCls = 'lv res-tag done';
+      btnCls = 'buy done';
+      btnHTML = i < free ? '送電の力で さいしょから解放！' : '研究ずみ！';
+    } else if (i === eff) {
+      var cost = RESEARCH_COSTS[i], afford = state.power >= cost;
+      tag = 'つぎの研究';
+      tagCls = 'lv res-tag next';
+      btnCls = 'buy' + (afford ? ' afford' : '');
+      btnHTML = '<span class="cost">' + fmtFloor(cost) + ' kW</span> で 研究する';
+      disabled = !afford;
+    } else {
+      tag = '🔒 まだ';
+      tagCls = 'lv res-tag lock';
+      btnCls = 'buy locked';
+      btnHTML = '🔒 まえの 研究が ひつよう';
+    }
+    r.tag.textContent = tag;
+    r.tag.className = tagCls;
+    r.btn.disabled = disabled;
+    r.btn.className = btnCls;
+    setHTML(r.btn, btnHTML);
+    r.root.classList.toggle('locked-card', i > eff);
+  });
+}
+function buyResearch(silent) {
+  var eff = effResearch();
+  if (eff >= RESEARCH_COSTS.length) return false;
+  var cost = RESEARCH_COSTS[eff];
+  if (state.power < cost) { if (!silent) Sound.deny(); return false; }
+  state.power -= cost;
+  state.research = eff + 1;
+  avgCache.key = '';
+  Sound.buy();
+  var sym = EXTRA_SYMBOLS[eff];
+  if (sym) toast(SYMBOLS[sym].name + 'の 絵柄が リールに くわわった！', '✨');
+  else toast('空よけ！ 空の 出る確率が さがった', '🧹');
+  checkAchievements();
+  save();
+  refreshDynamic();
+  return true;
+}
+
+/* ---------- 確率チップ ---------- */
+function buildProbChips() {
+  SYMBOL_ORDER.forEach(function (s) {
+    var chip = document.createElement('div');
+    chip.className = 'prob-chip';
+    chip.innerHTML = svgUse('sym-' + s) + '<span>' + SYMBOLS[s].name + '</span><small></small>';
+    el.probList.appendChild(chip);
+    ui.prob[s] = { root: chip, small: chip.querySelector('small') };
+  });
+}
+function updateProbChips() {
+  var w = getWeights();
+  SYMBOL_ORDER.forEach(function (s) {
+    var c = ui.prob[s], p = w.p[s];
+    if (p == null) {
+      c.root.classList.add('locked');
+      c.small.textContent = 'まだ';
+    } else {
+      c.root.classList.remove('locked');
+      var pct = p * 100;
+      c.small.textContent = (pct >= 10 ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+    }
+  });
+}
+
+/* ---------- 実績タブ ---------- */
+var STAT_DEFS = [
+  ['lifetime', 'ぜんぶの はつでん量'], ['spins', 'レバーの かいすう'], ['jackpots', '大当たりの かいすう'], ['prestiges', '送電した かいすう'],
+  ['grid', '送電実績'], ['gridMult', '永続ボーナス'], ['bestHit', 'いちばんの 大当たり'], ['offlineTotal', 'るすの間の はつでん']
+];
+function buildRecords() {
+  STAT_DEFS.forEach(function (sd) {
+    var d = document.createElement('div');
+    d.className = 'stat';
+    d.innerHTML = '<div class="k">' + sd[1] + '</div><div class="v">-</div>';
+    el.statsBox.appendChild(d);
+    ui.stats[sd[0]] = d.querySelector('.v');
+  });
+  ACHIEVEMENTS.forEach(function (a) {
+    var d = document.createElement('div');
+    d.className = 'ach locked';
+    d.innerHTML = '<div class="ico">' + a.icon + '</div><div class="tx"><div class="nm">' + a.name + '</div><div class="ds">' + a.desc + '</div></div>';
+    el.achGrid.appendChild(d);
+    ui.ach[a.id] = d;
+  });
+}
+function updateRecords() {
+  ui.stats.lifetime.textContent = fmt(state.lifetime) + ' kW';
+  ui.stats.spins.textContent = fmt(state.spins) + ' 回';
+  ui.stats.jackpots.textContent = fmt(state.jackpots) + ' 回';
+  ui.stats.prestiges.textContent = fmt(state.prestiges) + ' 回';
+  ui.stats.grid.textContent = fmt(state.grid);
+  ui.stats.gridMult.textContent = '×' + gridMult().toFixed(1);
+  ui.stats.bestHit.textContent = fmt(state.bestHit) + ' kW';
+  ui.stats.offlineTotal.textContent = fmt(state.offlineTotal) + ' kW';
+  var got = 0;
+  ACHIEVEMENTS.forEach(function (a) {
+    var on = !!state.ach[a.id];
+    if (on) got++;
+    var d = ui.ach[a.id];
+    if (on && d.classList.contains('locked')) { d.classList.remove('locked'); d.classList.add('unlocked'); }
+    else if (!on && d.classList.contains('unlocked')) { d.classList.remove('unlocked'); d.classList.add('locked'); }
+  });
+  el.achCount.textContent = got + ' / ' + ACHIEVEMENTS.length;
+}
+
+/* ---------- 動的UI更新 ---------- */
+function refreshDynamic() {
+  el.perSec.textContent = fmt(perSecond());
+  if (state.grid > 0) {
+    el.bonusTag.hidden = false;
+    el.bonusTag.textContent = '送電ボーナス ×' + gridMult().toFixed(1);
+  } else {
+    el.bonusTag.hidden = true;
+  }
+  if (canPrestige()) {
+    var pts = prestigePoints();
+    el.goalWrap.hidden = true;
+    el.btnPrestige.hidden = false;
+    el.btnPrestige.classList.add('show');
+    el.prestigeNote.textContent = '送電実績 ＋' + pts + ' ・ 永続ボーナス ×' + (1 + 0.1 * (state.grid + pts)).toFixed(1);
+  } else {
+    el.goalWrap.hidden = false;
+    el.btnPrestige.hidden = true;
+    el.btnPrestige.classList.remove('show');
+    el.goalFill.style.width = Math.min(100, state.runEarned / PRESTIGE_THRESHOLD * 100).toFixed(1) + '%';
+    el.goalLeft.textContent = 'あと ' + fmt(Math.max(0, PRESTIGE_THRESHOLD - state.runEarned)) + ' kW';
+  }
+  updateFacilities();
+  updateResearch();
+  updateProbChips();
+  updateRecords();
+}
+
+/* ---------- リール ---------- */
+var spinning = false;
+var forcedSymbols = null;
+var bannerTimer = null;
+var lastSyms = ['sky', 'sun', 'wind'];
+
+function cellHTML(sym, h) {
+  return '<div class="cell" style="height:' + h + 'px"><svg class="sym" viewBox="0 0 100 100" aria-hidden="true"><use href="#sym-' + sym + '"></use></svg></div>';
+}
+function resetReels() {
+  for (var i = 0; i < 3; i++) {
+    var reel = reelEls[i], strip = reel.querySelector('.strip');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0px)';
+    strip.innerHTML = cellHTML(lastSyms[i], reel.clientHeight || 76);
+  }
+}
+function rollOne() {
+  var p = getWeights().p, syms = Object.keys(p);
+  var r = Math.random(), acc = 0, pick = syms[syms.length - 1];
+  for (var i = 0; i < syms.length; i++) { acc += p[syms[i]]; if (r < acc) { pick = syms[i]; break; } }
+  return pick;
+}
+function rollSymbols() {
+  if (forcedSymbols) { var f = forcedSymbols; forcedSymbols = null; return [f[0], f[1], f[2]]; }
+  return [rollOne(), rollOne(), rollOne()];
+}
+
+function animateReel(i, sym, duration, auto) {
+  var reel = reelEls[i], strip = reel.querySelector('.strip');
+  var H = reel.clientHeight || 76;
+  var N = auto ? 5 : 13;
+  var html = '';
+  for (var k = 0; k < N - 1; k++) html += cellHTML(rollOne(), H);
+  html += cellHTML(sym, H);
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateY(0px)';
+  strip.innerHTML = html;
+  void strip.offsetHeight;
+  var dist = (N - 1) * H;
+  strip.style.transition = 'transform ' + duration + 'ms cubic-bezier(.12,.72,.2,1)';
+  strip.style.transform = 'translateY(' + (-dist) + 'px)';
+  reel.classList.add('spinning');
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      strip.style.transition = 'none';
+      strip.innerHTML = cellHTML(sym, reel.clientHeight || H);
+      strip.style.transform = 'translateY(0px)';
+      reel.classList.remove('spinning');
+      reel.classList.remove('landed');
+      void reel.offsetWidth;
+      reel.classList.add('landed');
+      Sound.stop(i);
+      resolve();
+    }
+    function onEnd(e) {
+      if (e.propertyName !== 'transform') return;
+      strip.removeEventListener('transitionend', onEnd);
+      finish();
+    }
+    strip.addEventListener('transitionend', onEnd);
+    setTimeout(function () { strip.removeEventListener('transitionend', onEnd); finish(); }, duration + 140);
+  });
+}
+
+function popPower() {
+  el.powerNum.classList.remove('pop');
+  void el.powerNum.offsetWidth;
+  el.powerNum.classList.add('pop');
+}
+function showFloatGain(gain, jackpot) {
+  el.floatGain.textContent = gain > 0 ? '+' + fmt(gain) + ' kW' : '±0 kW';
+  el.floatGain.classList.toggle('zero', !(gain > 0));
+  el.floatGain.style.animationDelay = jackpot ? '0.28s' : '0s';
+  el.floatGain.classList.remove('go');
+  void el.floatGain.offsetWidth;
+  el.floatGain.classList.add('go');
+}
+function spawnConfetti(n) {
+  var colors = ['#ffd23f', '#ff6b6b', '#4fc3f7', '#7bc96f', '#b388ff', '#ff9f1c', '#ff8fab'];
+  for (var i = 0; i < n; i++) {
+    var p = document.createElement('i');
+    p.className = 'confetti-piece';
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.background = colors[i % colors.length];
+    p.style.width = (6 + Math.random() * 7) + 'px';
+    p.style.height = (8 + Math.random() * 8) + 'px';
+    p.style.borderRadius = Math.random() < 0.4 ? '50%' : '2px';
+    p.style.animationDelay = (Math.random() * 0.25) + 's';
+    p.style.animationDuration = (0.9 + Math.random() * 0.9) + 's';
+    el.confetti.appendChild(p);
+    (function (node) { setTimeout(function () { node.remove(); }, 2300); })(p);
+  }
+}
+function celebrate(kind, syms, mult, auto) {
+  el.machine.classList.remove('jackpot', 'rainbow');
+  void el.machine.offsetWidth;
+  el.machine.classList.add(kind);
+  el.jbSmall.textContent = kind === 'rainbow' ? '伝説の大当たり！' : '大当たり！';
+  el.jbBig.textContent = '×' + mult;
+  el.jbSub.textContent = SYMBOLS[syms[0]].name + 'が 3つ そろった！';
+  el.banner.classList.remove('show');
+  void el.banner.offsetWidth;
+  el.banner.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(function () {
+    el.banner.classList.remove('show');
+    el.machine.classList.remove('jackpot', 'rainbow');
+  }, auto ? 1300 : 2400);
+  spawnConfetti(auto ? 16 : 46);
+  if (kind === 'rainbow') Sound.rainbow(auto); else Sound.jackpot(auto);
+  try { if (navigator.vibrate) navigator.vibrate(kind === 'rainbow' ? [50, 40, 110] : [35, 30, 60]); } catch (e) {}
+}
+
+function finishSpin(syms, auto) {
+  lastSyms = syms.slice();
+  var a = syms[0], b = syms[1], c = syms[2];
+  var triple = a === b && b === c;
+  var skyTriple = triple && a === 'sky';
+  var pair = !triple && (a === b || b === c || a === c);
+  var mult = triple ? (skyTriple ? 1 : 10) : (pair ? 2 : 1);
+  var sum = SYMBOLS[a].value + SYMBOLS[b].value + SYMBOLS[c].value;
+  var gain = (sum * mult + state.turbine) * transformerMult() * gridMult();
+  if (gain > 0) {
+    addPower(gain);
+    if (gain > state.bestHit) state.bestHit = gain;
+  }
+  var isJackpot = triple && !skyTriple;
+  el.result.classList.remove('jackpot', 'miss');
+  if (isJackpot) {
+    state.jackpots++;
+    var rainbow = a === 'rainbow';
+    if (rainbow) unlock('rainbow_triple');
+    if (a === 'thunder') unlock('thunder_triple');
+    el.result.textContent = SYMBOLS[a].name + 'が 3つ！ 大当たり ×' + mult;
+    el.result.classList.add('jackpot');
+    celebrate(rainbow ? 'rainbow' : 'jackpot', syms, mult, auto);
+  } else if (skyTriple) {
+    el.result.textContent = gain > 0 ? '空が 3つ… ざんねん' : '空が 3つ… はつでん 0 kW';
+    if (gain <= 0) el.result.classList.add('miss');
+    Sound.miss();
+  } else if (pair) {
+    var pairName = a === b ? a : (b === c ? b : a);
+    el.result.textContent = SYMBOLS[pairName].name + 'が 2つ！ ×2';
+    Sound.gain(gain);
+  } else {
+    el.result.textContent = gain > 0 ? (SYMBOLS[a].name + '・' + SYMBOLS[b].name + '・' + SYMBOLS[c].name) : '空ばかり… つぎは いける！';
+    if (gain > 0) Sound.gain(gain * 0.6); else { Sound.miss(); el.result.classList.add('miss'); }
+  }
+  if (syms.indexOf('rainbow') >= 0) {
+    unlock('rainbow_seen');
+    if (!isJackpot) Sound.sparkle();
+  }
+  showFloatGain(gain, isJackpot);
+  if (gain > 0) popPower();
+  checkAchievements();
+  saveSoon();
+}
+
+function runSpin(auto) {
+  if (spinning) return Promise.resolve();
+  spinning = true;
+  el.lever.disabled = true;
+  el.lever.classList.add('pull');
+  el.machine.classList.remove('jackpot', 'rainbow');
+  el.result.classList.remove('jackpot', 'miss');
+  el.result.textContent = auto ? 'じどう回転中…' : 'ドキドキ…';
+  var syms = rollSymbols();
+  state.spins++;
+  var baseDur = auto ? 240 : 760, stagger = auto ? 70 : 240;
+  var stopTicks = Sound.startTicks(auto ? 75 : 52, auto);
+  var jobs = [0, 1, 2].map(function (i) { return animateReel(i, syms[i], baseDur + i * stagger, auto); });
+  return Promise.all(jobs).then(function () {
+    stopTicks();
+    spinning = false;
+    el.lever.disabled = false;
+    el.lever.classList.remove('pull');
+    finishSpin(syms, auto);
+    refreshDynamic();
+  });
+}
+
+function pullLever() {
+  if (spinning || anyModalOpen()) return;
+  Sound.unlock();
+  Sound.lever();
+  runSpin(false);
+}
+
+/* ---------- 送電（プレステージ） ---------- */
+function openPrestigeModal() {
+  if (!canPrestige()) return;
+  var pts = prestigePoints();
+  var nextG = state.grid + pts;
+  var beforeFree = freeResearch(), afterFree = freeForGrid(nextG);
+  $('pmPts').textContent = '＋' + pts;
+  $('pmBonus').textContent = '×' + (1 + 0.1 * nextG).toFixed(1) + '（いま ×' + gridMult().toFixed(1) + '）';
+  var txt = '';
+  if (afterFree > beforeFree) {
+    var names = MILESTONES.filter(function (m) { return m.level > beforeFree && m.level <= afterFree; }).map(function (m) { return m.label; }).join('・');
+    txt = '⚡ ' + names + 'の 絵柄が さいしょから 解放！';
+  } else if (afterFree < 3) {
+    var nextM = MILESTONES.filter(function (m) { return m.level === afterFree + 1; })[0];
+    if (nextM) txt = 'ヒント: 送電実績 ' + nextM.grid + ' で ' + nextM.label + 'が さいしょから 解放';
+  } else {
+    txt = '⚡ 絵柄は ぜんぶ 解放ずみ！';
+  }
+  $('pmUnlock').textContent = txt;
+  openOverlay('ovPrestige');
+  Sound.buy();
+}
+function doPrestige() {
+  if (!canPrestige()) { closeOverlay('ovPrestige'); return; }
+  var pts = prestigePoints();
+  var beforeFree = freeResearch();
+  state.grid += pts;
+  state.prestiges++;
+  state.power = 0; state.runEarned = 0;
+  state.turbine = 0; state.transformer = 0; state.motor = 0; state.battery = 0; state.research = 0;
+  avgCache.key = '';
+  dispPower = 0;
+  autoAcc = 0;
+  lastSyms = ['sky', 'sun', 'wind'];
+  resetReels();
+  updateTown();
+  Sound.prestige();
+  spawnConfetti(50);
+  el.machine.classList.remove('jackpot', 'rainbow');
+  closeOverlay('ovPrestige');
+  toast('送電 かんりょう！ 送電実績 ＋' + pts, '⚡');
+  var afterFree = freeResearch();
+  if (afterFree > beforeFree) {
+    var names = MILESTONES.filter(function (m) { return m.level > beforeFree && m.level <= afterFree; }).map(function (m) { return m.label; }).join('・');
+    toast(names + 'の 絵柄が さいしょから 解放！', '✨');
+  }
+  checkAchievements();
+  save();
+  refreshDynamic();
+}
+
+/* ---------- オフライン発電 ---------- */
+function applyOffline() {
+  var now = Date.now();
+  var elapsed = Math.max(0, (now - state.lastSeen) / 1000);
+  if (state.battery <= 0 || elapsed < OFFLINE_MIN_SEC) return null;
+  var cap = batteryCapSec();
+  var used = Math.min(elapsed, cap);
+  var gain = perSecond() * used * OFFLINE_EFF;
+  if (!(gain > 0)) return null;
+  addPower(gain);
+  state.offlineTotal += gain;
+  unlock('offline_first');
+  return { gain: gain, elapsed: elapsed, used: used, cap: cap, capped: elapsed > cap };
+}
+function showOfflineModal(info) {
+  $('offlineGain').textContent = '+' + fmt(info.gain) + ' kW';
+  $('offlineNote').textContent = fmtDur(info.used) + 'ぶん（' + (info.capped ? 'さいだい' + BATTERY_HOURS[state.battery] + '時間で うちどめ・' : '') + 'こうりつ50%）';
+  openOverlay('ovOffline');
+}
+
+/* ---------- ミュート・ヘルプ・リセット ---------- */
+function updateMuteBtn() {
+  el.btnMute.textContent = state.muted ? '🔇' : '🔊';
+  el.btnMute.classList.toggle('off', state.muted);
+  el.btnMute.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+  el.btnMute.setAttribute('aria-label', state.muted ? 'サウンド オフ（おすとオン）' : 'サウンド オン（おすとオフ）');
+}
+function toggleMute() {
+  state.muted = !state.muted;
+  updateMuteBtn();
+  if (!state.muted) { Sound.unlock(); Sound.buy(); }
+  save();
+}
+
+/* ---------- タブ ---------- */
+function switchTab(tab) {
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) {
+    var on = tabs[i].dataset.tab === tab;
+    tabs[i].classList.toggle('active', on);
+    tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  ['facilities', 'research', 'records'].forEach(function (t) { $('panel-' + t).hidden = (t !== tab); });
+}
+
+/* ---------- メインループ ---------- */
+var dispPower = 0, lastFrame = 0, lastRefresh = 0, autoAcc = 0;
+function loop(now) {
+  if (!lastFrame) lastFrame = now;
+  var dt = Math.min(0.25, (now - lastFrame) / 1000);
+  lastFrame = now;
+  var diff = state.power - dispPower;
+  if (Math.abs(diff) > 1e-9) {
+    dispPower += diff * Math.min(1, dt * 14);
+    if (Math.abs(state.power - dispPower) < Math.max(0.5, state.power * 0.0005)) dispPower = state.power;
+  }
+  el.powerNum.textContent = fmt(dispPower);
+
+  if (state.motor > 0) {
+    var iv = motorInterval(state.motor);
+    if (!spinning && !anyModalOpen() && !document.hidden) {
+      autoAcc += dt;
+      if (autoAcc >= iv) { autoAcc = 0; runSpin(true); }
+    } else if (spinning) {
+      autoAcc = Math.min(iv, autoAcc + dt);
+    }
+  } else {
+    autoAcc = 0;
+  }
+
+  if (now - lastRefresh > 150) { lastRefresh = now; refreshDynamic(); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 初期化 ---------- */
+function bindEvents() {
+  el.lever.addEventListener('click', pullLever);
+  el.btnMute.addEventListener('click', toggleMute);
+  el.btnHelp.addEventListener('click', function () { openOverlay('ovHelp'); });
+  $('btnHelpClose').addEventListener('click', function () { closeOverlay('ovHelp'); });
+  $('btnWelcomeStart').addEventListener('click', function () {
+    closeOverlay('ovWelcome');
+    state.seenWelcome = true;
+    Sound.unlock();
+    Sound.buy();
+    save();
+  });
+  $('btnOfflineOk').addEventListener('click', function () { closeOverlay('ovOffline'); Sound.buy(); });
+  el.btnPrestige.addEventListener('click', openPrestigeModal);
+  $('btnPrestigeCancel').addEventListener('click', function () { closeOverlay('ovPrestige'); });
+  $('btnPrestigeGo').addEventListener('click', doPrestige);
+  el.btnReset.addEventListener('click', function () { openOverlay('ovReset'); });
+  $('btnResetCancel').addEventListener('click', function () { closeOverlay('ovReset'); });
+  $('btnResetGo').addEventListener('click', function () {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    location.reload();
+  });
+  ['ovHelp', 'ovReset'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) { if (e.target === $(id)) closeOverlay(id); });
+  });
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function () { switchTab(btn.dataset.tab); Sound.tick(true); });
+    })(tabs[i]);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ') {
+      var t = e.target;
+      if (t && (t.tagName === 'BUTTON' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (anyModalOpen()) return;
+      e.preventDefault();
+      pullLever();
+    }
+  });
+  var rsz = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(rsz);
+    rsz = setTimeout(function () { if (!spinning) resetReels(); }, 120);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) save();
+    else lastFrame = 0;
+  });
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+  setInterval(function () { if (!document.hidden) save(); }, 5000);
+}
+
+function init() {
+  var hadSave = load();
+  var offline = applyOffline();
+  buildTown();
+  updateTown();
+  buildFacilities();
+  buildResearch();
+  buildProbChips();
+  buildRecords();
+  updateMuteBtn();
+  resetReels();
+  bindEvents();
+  dispPower = state.power;
+  el.powerNum.textContent = fmt(dispPower);
+  refreshDynamic();
+  if (!state.seenWelcome) {
+    openOverlay('ovWelcome');
+  } else if (offline) {
+    showOfflineModal(offline);
+  }
+  if (offline) save();
+  requestAnimationFrame(loop);
+  document.documentElement.dataset.ready = '1';
+  document.documentElement.dataset.hadSave = hadSave ? '1' : '0';
+}
+
+/* ---------- 動作確認用の小さな窓口 ---------- */
+window.__slotPlant = {
+  get state() { return state; },
+  fmt: fmt, fmtFloor: fmtFloor, fmtDur: fmtDur,
+  getWeights: getWeights, avgSpinGain: avgSpinGain, perSecond: perSecond, spinRate: spinRate,
+  spinGainFor: spinGainFor, matchMult: matchMult, motorInterval: motorInterval,
+  COST: COST, SYMBOLS: SYMBOLS, ACHIEVEMENTS: ACHIEVEMENTS, MILESTONES: MILESTONES, RES_DEFS: RES_DEFS,
+  PRESTIGE_THRESHOLD: PRESTIGE_THRESHOLD, RESEARCH_COSTS: RESEARCH_COSTS, BATTERY_HOURS: BATTERY_HOURS,
+  force: function (syms) { forcedSymbols = syms; },
+  pull: pullLever,
+  buy: function (id) { return buyFacility(id, true); },
+  research: function () { return buyResearch(true); },
+  addPower: function (n) { addPower(n); dispPower = state.power; refreshDynamic(); },
+  setLevels: function (o) { Object.assign(state, o); avgCache.key = ''; dispPower = state.power; updateTown(); refreshDynamic(); save(); },
+  setLastSeenAgo: function (ms) { state.lastSeen = Date.now() - ms; try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} },
+  save: save, load: load,
+  canPrestige: canPrestige, prestigePoints: prestigePoints, prestige: doPrestige,
+  isSpinning: function () { return spinning; },
+  sound: function () { return Sound.debug(); },
+  anyModalOpen: anyModalOpen,
+  updateTown: updateTown,
+  _internal: function () { return { spinning: spinning, autoAcc: autoAcc, dispPower: dispPower }; }
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+
+</script>
+</body>
+</html>
