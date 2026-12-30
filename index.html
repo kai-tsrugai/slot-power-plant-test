@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-tod="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -49,7 +49,7 @@ p{margin:0 0 8px}
 #app{
   width:100%;max-width:440px;height:100vh;height:100dvh;
   display:flex;flex-direction:column;position:relative;overflow:hidden;
-  background:linear-gradient(180deg,#93d6fb 0%,#c6ebff 20%,#fff3da 52%,#ffedc8 100%);
+  background:#93d6fb;
 }
 @media (min-width:520px) and (min-height:700px){
   body{align-items:center;padding:14px 0}
@@ -108,6 +108,7 @@ p{margin:0 0 8px}
 .town{flex:0 0 auto;height:78px;position:relative;overflow:hidden;margin-top:3px}
 .town svg{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
 .town .bld{transition:opacity .5s ease,transform .5s cubic-bezier(.34,1.56,.64,1);transform-box:fill-box;transform-origin:50% 100%}
+.town .bld > .body{transition:filter 1.6s ease}
 .town .bld.off{opacity:0;transform:scaleY(.15) translateY(6px)}
 .town .win{transition:fill .6s ease}
 .town .smoke{animation:smoke 3.2s linear infinite}
@@ -434,7 +435,8 @@ p{margin:0 0 8px}
   .wm-syms{margin-bottom:8px}
 }
 @media (prefers-reduced-motion:reduce){
-  .bulb,.cloud,.smoke,.lever-knob,.prestige-btn,.buy.afford{animation:none !important}
+  .bulb,.cloud,.smoke,.lever-knob,.prestige-btn,.buy.afford,.stars i{animation:none !important}
+  .sky-layer,.stars{transition-duration:.01s !important}
 }
 
 /* 研究カードの状態 */
@@ -443,9 +445,158 @@ p{margin:0 0 8px}
 .lv.next{background:var(--red)}
 .card.locked-card{opacity:.72}
 
+
+/* =====================================================================
+   時間帯テーマ（昼・夕方・夜）
+   html[data-tod="day" | "evening" | "night"] で きりかわる。
+   そらの色は .sky-layer を ふわっと いれかえ、文字色は --sky-* を
+   つかって どの時間帯でも 読みやすい色に なる。
+   ===================================================================== */
+:root{
+  --sky-ink:#4a3226;
+  --sky-ink-soft:#6b4b39;
+  --sky-num:#33221a;
+  --sky-num-shadow:0 2px 0 #fff,0 4px 0 rgba(74,50,38,.18);
+  --sky-accent:#17615d;
+  --logo-shadow:0 1px 0 #fff;
+  --tod-fade:1.8s;
+}
+html[data-tod="evening"]{
+  --sky-ink:#fff5e6;
+  --sky-ink-soft:#ffe7d0;
+  --sky-num:#fffbf0;
+  --sky-num-shadow:0 2px 0 rgba(92,28,68,.75),0 0 18px rgba(255,178,98,.6);
+  --sky-accent:#ffe066;
+  --logo-shadow:0 1px 2px rgba(66,22,66,.75);
+}
+html[data-tod="night"]{
+  --sky-ink:#f6f3ff;
+  --sky-ink-soft:#cfd8ff;
+  --sky-num:#fffbe8;
+  --sky-num-shadow:0 2px 0 rgba(6,10,40,.85),0 0 18px rgba(140,180,255,.5);
+  --sky-accent:#8ef0e0;
+  --logo-shadow:0 1px 2px rgba(4,8,30,.85);
+}
+
+/* そらの背景レイヤー（ページ全体 + アプリの中） */
+.sky-page{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sky-app{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+#app > *:not(.sky-app){position:relative;z-index:1}
+.sky-layer{position:absolute;inset:0;opacity:0;transition:opacity var(--tod-fade) ease}
+html[data-tod="day"] .sky-layer.day,
+html[data-tod="evening"] .sky-layer.evening,
+html[data-tod="night"] .sky-layer.night{opacity:1}
+
+/* 昼（もとの 青空） */
+.sky-page .sky-layer.day{background:linear-gradient(180deg,#6fc1f3 0%,#a4dcfc 22%,#d9f2ff 48%,#fff1d4 76%,#ffe2b3 100%)}
+.sky-app .sky-layer.day{background:linear-gradient(180deg,#93d6fb 0%,#c6ebff 20%,#fff3da 52%,#ffedc8 100%)}
+/* 夕方（ゆうやけ） */
+.sky-page .sky-layer.evening{background:linear-gradient(180deg,#3d327c 0%,#7a4396 20%,#cf5b8c 42%,#ff8c68 62%,#ffc37e 82%,#ffe3ad 100%)}
+.sky-app .sky-layer.evening{background:radial-gradient(80% 24% at 66% 29%,rgba(255,150,88,.6) 0%,rgba(255,150,88,0) 72%),radial-gradient(70% 18% at 20% 30%,rgba(255,120,110,.4) 0%,rgba(255,120,110,0) 75%),linear-gradient(180deg,#46348c 0%,#5f3d96 10%,#7a4298 20%,#9c4a95 32%,#d8668c 44%,#ff9072 56%,#ffb87c 68%,#ffdca6 82%,#fff0cc 100%)}
+/* 夜（よぞら） */
+.sky-page .sky-layer.night{background:linear-gradient(180deg,#070d28 0%,#101a46 28%,#1c2a60 55%,#2e3d7c 80%,#47528f 100%)}
+.sky-app .sky-layer.night{background:linear-gradient(180deg,#080f2c 0%,#111c4a 18%,#1a2860 38%,#263572 56%,#36458a 74%,#4a5596 100%)}
+
+/* 星（夜に ふわっと でてきて またたく） */
+.stars{position:absolute;inset:0;opacity:0;transition:opacity 2.2s ease;pointer-events:none}
+html[data-tod="evening"] .stars{opacity:.2}
+html[data-tod="night"] .stars{opacity:1}
+.stars i{
+  position:absolute;inset:0;display:block;background-repeat:no-repeat;
+  background-image:
+    radial-gradient(circle 1.5px at 72.2% 16.1%, #fff6cf 0%, #fff6cf 45%, transparent 100%),
+    radial-gradient(circle 1.5px at 86.5% 19.9%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 2.4px at 12.6% 10.0%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.8px at 72.5% 18.3%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 64.7% 18.9%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.0px at 36.6% 23.6%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 12.3% 11.9%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.2px at 51.2% 3.9%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.5px at 94.2% 2.5%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 2.4px at 44.4% 24.6%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.5px at 26.6% 1.5%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.6px at 58.5% 18.2%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 93.3% 4.6%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.6px at 42.7% 26.9%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 4.0% 18.7%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.8px at 48.8% 15.1%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 61.6% 9.3%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 33.8% 23.4%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 2.4px at 20.5% 17.1%, #fff6cf 0%, #fff6cf 45%, transparent 100%),
+    radial-gradient(circle 1.0px at 70.5% 3.0%, #fff6cf 0%, #fff6cf 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 56.0% 26.9%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 2.4px at 88.6% 23.1%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.2px at 23.3% 1.4%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.8px at 93.1% 3.4%, #fff6cf 0%, #fff6cf 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 21.8% 25.2%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.0px at 18.6% 19.5%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.2px at 52.2% 7.2%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.8px at 90.4% 14.1%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.2px at 32.3% 10.5%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 9.0% 19.8%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 48.4% 17.8%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 29.8% 11.3%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 11.7% 9.4%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.8px at 12.1% 22.8%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.6px at 16.8% 6.9%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.5px at 39.4% 16.5%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.6px at 9.5% 11.7%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.2px at 32.9% 15.7%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.6px at 46.8% 4.6%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 2.1px at 71.3% 11.7%, #ffffff 0%, #ffffff 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 75.9% 1.8%, #fff6cf 0%, #fff6cf 45%, transparent 100%),
+    radial-gradient(circle 1.0px at 7.8% 15.9%, #ffe9b8 0%, #ffe9b8 45%, transparent 100%),
+    radial-gradient(circle 1.5px at 50.8% 15.7%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%),
+    radial-gradient(circle 1.3px at 60.8% 23.6%, #dfe9ff 0%, #dfe9ff 45%, transparent 100%);
+  animation:starTwinkle 4.8s ease-in-out infinite alternate;
+}
+@keyframes starTwinkle{from{opacity:.5}to{opacity:1}}
+
+/* そらの上の 文字は 時間帯で 色をかえる */
+.logo,#powerNum,.power-label,.unit,.power-sub,.power-sub b,.goal-text{transition:color 1.4s ease,text-shadow 1.4s ease}
+.logo{color:var(--sky-ink);text-shadow:var(--logo-shadow)}
+.power-label,.unit,.power-sub,.goal-text{color:var(--sky-ink-soft)}
+#powerNum{color:var(--sky-num);text-shadow:var(--sky-num-shadow)}
+.power-sub b{color:var(--sky-accent)}
+
+/* 町のイラスト（太陽・月・雲・丘・家・まどの明かり） */
+.town .t-sun{transition:opacity 1.6s ease,transform 1.6s ease,filter 1.6s ease;transform-box:fill-box;transform-origin:50% 50%}
+.town .t-moon{opacity:0;transition:opacity 1.8s ease,transform 1.8s ease;transform-box:fill-box;transform-origin:50% 50%;transform:translateY(6px) scale(.86)}
+html[data-tod="evening"] .town .t-sun{transform:translate(-13px,7px) scale(1.1);filter:saturate(1.6) hue-rotate(-20deg) brightness(1.04)}
+html[data-tod="night"] .town .t-sun{opacity:0;transform:translate(-20px,14px) scale(1.05)}
+html[data-tod="night"] .town .t-moon{opacity:1;transform:none}
+
+.town .t-cloud path{transition:fill 1.6s ease,stroke 1.6s ease,opacity 1.6s ease}
+html[data-tod="evening"] .town .t-cloud path{fill:#ffd7c0;stroke:#d9788a}
+html[data-tod="night"] .town .t-cloud path{fill:#3d4b86;stroke:#232e5c;opacity:.8}
+
+.town .t-hill,.town .t-ground{transition:fill 1.6s ease}
+html[data-tod="evening"] .town .t-hill{fill:#c2b26e}
+html[data-tod="night"] .town .t-hill{fill:#2c4763}
+html[data-tod="evening"] .town .t-ground{fill:#b08a52}
+html[data-tod="night"] .town .t-ground{fill:#233a4f}
+
+html[data-tod="evening"] .town .bld > .body{filter:brightness(.92) saturate(1.05) sepia(.14)}
+html[data-tod="night"] .town .bld > .body{filter:brightness(.5) saturate(.75) hue-rotate(6deg)}
+
+.town .win{transition:fill .8s ease,filter .8s ease}
+html[data-tod="evening"] .town .win{fill:#ffe98a}
+html[data-tod="night"] .town .win{fill:#fff4a8;filter:drop-shadow(0 0 2px #ffd23f) drop-shadow(0 0 4px rgba(255,190,60,.85))}
+
+.town .smoke{transition:fill 1.6s ease,stroke 1.6s ease}
+html[data-tod="evening"] .town .smoke{fill:#ffe9dc;stroke:#e3a5a0}
+html[data-tod="night"] .town .smoke{fill:#6c7cb0;stroke:#34417a}
+
 </style>
 </head>
 <body>
+
+<!-- ===== ページの背景（時間帯で 昼・夕方・夜に きりかわる） ===== -->
+<div class="sky-page" aria-hidden="true">
+  <div class="sky-layer day"></div>
+  <div class="sky-layer evening"></div>
+  <div class="sky-layer night"></div>
+</div>
 
 <!-- ===== SVG スプライト（絵柄・設備アイコン） ===== -->
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
@@ -557,6 +708,14 @@ p{margin:0 0 8px}
 </svg>
 
 <div id="app">
+
+  <!-- そらの背景（昼・夕方・夜の3まいを ふわっと いれかえる） -->
+  <div class="sky-app" aria-hidden="true">
+    <div class="sky-layer day"></div>
+    <div class="sky-layer evening"></div>
+    <div class="sky-layer night"></div>
+    <div class="stars"><i></i></div>
+  </div>
 
   <!-- 上部バー -->
   <header class="topbar">
@@ -1093,6 +1252,41 @@ var Sound = (function () {
   return api;
 })();
 
+/* ---------- 時間帯（昼・夕方・夜） ---------- */
+/* 端末の いまの時刻で きめる。?hour=21 のように URL で 上書きもできる（確認用）。 */
+var HOUR_OVERRIDE = null;
+(function () {
+  try {
+    var m = /[?&]hour=(\d{1,2})(?:[:.](\d{1,2}))?/.exec(location.search);
+    if (m) {
+      var h = parseInt(m[1], 10), mi = m[2] ? parseInt(m[2], 10) : 0;
+      if (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) HOUR_OVERRIDE = h + mi / 60;
+    }
+  } catch (e) {}
+})();
+function currentHour() {
+  if (HOUR_OVERRIDE != null) return HOUR_OVERRIDE;
+  var d = new Date();
+  return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+}
+function todForHour(h) {
+  h = ((h % 24) + 24) % 24;
+  if (h >= 6 && h < 17) return 'day';      /* 6:00〜16:59 昼 */
+  if (h >= 17 && h < 19) return 'evening'; /* 17:00〜18:59 夕方 */
+  return 'night';                          /* 19:00〜翌5:59 夜 */
+}
+var currentTod = null;
+var TOD_THEME = { day: '#8fd4ff', evening: '#b0508f', night: '#101a46' };
+function applyTod(force) {
+  var tod = todForHour(currentHour());
+  if (tod === currentTod && !force) return false;
+  currentTod = tod;
+  document.documentElement.dataset.tod = tod;
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', TOD_THEME[tod]);
+  return true;
+}
+
 /* ---------- DOM ---------- */
 function $(id) { return document.getElementById(id); }
 var el = {
@@ -1122,8 +1316,8 @@ function buildTown() {
     (parent || svg).appendChild(e);
     return e;
   }
-  /* 太陽 */
-  var sun = add('g', {});
+  /* 太陽（夕方は オレンジ色に、夜は しずんで 見えなくなる） */
+  var sun = add('g', { 'class': 't-sun' });
   add('circle', { cx: 316, cy: 14, r: 9, fill: '#ffd23f', stroke: '#4a3226', 'stroke-width': 2.4 }, sun);
   for (var a = 0; a < 8; a++) {
     var ang = a * Math.PI / 4;
@@ -1133,9 +1327,18 @@ function buildTown() {
       stroke: '#ff9f1c', 'stroke-width': 2.6, 'stroke-linecap': 'round'
     }, sun);
   }
+  /* 月（夜だけ でてくる） */
+  var moon = add('g', { 'class': 't-moon' });
+  add('circle', { cx: 316, cy: 14, r: 18, fill: '#fff3b0', opacity: '.16' }, moon);
+  add('circle', { cx: 316, cy: 14, r: 11.5, fill: '#fff6cf', stroke: '#4a3226', 'stroke-width': 2.2 }, moon);
+  add('circle', { cx: 310.5, cy: 10, r: 2.2, fill: '#f0dd96' }, moon);
+  add('circle', { cx: 322, cy: 18.5, r: 2.8, fill: '#f0dd96' }, moon);
+  add('circle', { cx: 312.6, cy: 14.2, r: 1.25, fill: '#4a3226' }, moon);
+  add('circle', { cx: 319.4, cy: 14.2, r: 1.25, fill: '#4a3226' }, moon);
+  add('path', { d: 'M312.6 18 Q316 21 319.4 18', fill: 'none', stroke: '#4a3226', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, moon);
   /* 雲 */
   function cloud(x, y, s, cls) {
-    var g = add('g', { 'class': 'cloud ' + (cls || ''), transform: 'translate(' + x + ' ' + y + ') scale(' + s + ')' });
+    var g = add('g', { 'class': 'cloud t-cloud ' + (cls || ''), transform: 'translate(' + x + ' ' + y + ') scale(' + s + ')' });
     add('path', {
       d: 'M-18 6 C-26 6 -28 -2 -21 -5 C-20 -13 -8 -15 -3 -9 C3 -17 18 -15 19 -5 C27 -5 28 6 20 6 Z',
       fill: '#ffffff', stroke: '#7fb6d9', 'stroke-width': 2.2, 'stroke-linejoin': 'round', opacity: '.95'
@@ -1146,22 +1349,24 @@ function buildTown() {
   cloud(240, 18, 0.5, 'c3');
 
   /* 丘 */
-  add('path', { d: 'M0 68 Q50 56 110 64 T230 60 T360 66 L360 78 L0 78 Z', fill: '#b9e59c', stroke: '#4a3226', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  add('path', { 'class': 't-hill', d: 'M0 68 Q50 56 110 64 T230 60 T360 66 L360 78 L0 78 Z', fill: '#b9e59c', stroke: '#4a3226', 'stroke-width': 2, 'stroke-linejoin': 'round' });
 
   /* 発電所（いつもある） */
   var plant = add('g', { 'class': 'bld' });
+  var plantBody = add('g', { 'class': 'body' }, plant);
   /* 煙突 */
-  add('rect', { x: 20, y: 24, width: 13, height: 42, rx: 2, fill: '#d7dfe8', stroke: '#4a3226', 'stroke-width': 2.2 }, plant);
-  add('rect', { x: 18, y: 21, width: 17, height: 6, rx: 2, fill: '#e8503a', stroke: '#4a3226', 'stroke-width': 2.2 }, plant);
-  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plant);
-  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke s2', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plant);
-  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke s3', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plant);
+  add('rect', { x: 20, y: 24, width: 13, height: 42, rx: 2, fill: '#d7dfe8', stroke: '#4a3226', 'stroke-width': 2.2 }, plantBody);
+  add('rect', { x: 18, y: 21, width: 17, height: 6, rx: 2, fill: '#e8503a', stroke: '#4a3226', 'stroke-width': 2.2 }, plantBody);
+  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plantBody);
+  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke s2', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plantBody);
+  add('circle', { cx: 26, cy: 20, r: 5, 'class': 'smoke s3', fill: '#eef3f8', stroke: '#9fb3c6', 'stroke-width': 1.5 }, plantBody);
   /* 建物 */
-  add('rect', { x: 12, y: 46, width: 60, height: 22, rx: 3, fill: '#ffb74d', stroke: '#4a3226', 'stroke-width': 2.4 }, plant);
-  add('path', { d: 'M12 47 L42 34 L72 47 Z', fill: '#e8503a', stroke: '#4a3226', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, plant);
-  add('rect', { x: 18, y: 53, width: 11, height: 9, rx: 1.5, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6 }, plant);
-  add('rect', { x: 55, y: 53, width: 11, height: 9, rx: 1.5, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6 }, plant);
-  add('rect', { x: 36, y: 55, width: 12, height: 13, rx: 2, fill: '#7a4a2a', stroke: '#4a3226', 'stroke-width': 1.8 }, plant);
+  add('rect', { x: 12, y: 46, width: 60, height: 22, rx: 3, fill: '#ffb74d', stroke: '#4a3226', 'stroke-width': 2.4 }, plantBody);
+  add('path', { d: 'M12 47 L42 34 L72 47 Z', fill: '#e8503a', stroke: '#4a3226', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, plantBody);
+  add('rect', { x: 36, y: 55, width: 12, height: 13, rx: 2, fill: '#7a4a2a', stroke: '#4a3226', 'stroke-width': 1.8 }, plantBody);
+  /* まど（夜は あかりが ともる）と いなずま看板 */
+  add('rect', { x: 18, y: 53, width: 11, height: 9, rx: 1.5, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6, 'class': 'win' }, plant);
+  add('rect', { x: 55, y: 53, width: 11, height: 9, rx: 1.5, fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6, 'class': 'win' }, plant);
   add('path', { d: 'M44 39 L37 48 L42 48 L40 54 L49 45 L44 45 Z', fill: '#ffe14d', stroke: '#4a3226', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, plant);
 
   /* 建物データ: x, w, h, color, roofColor, roof('gable'|'flat'), need */
@@ -1178,13 +1383,14 @@ function buildTown() {
   ];
   defs.forEach(function (d) {
     var g = add('g', { 'class': 'bld off' });
+    var body = add('g', { 'class': 'body' }, g);
     var top = 68 - d.h;
     if (d.t === 'gable') {
-      add('path', { d: 'M' + (d.x - 3) + ' ' + (top + 1) + ' L' + (d.x + d.w / 2) + ' ' + (top - 10) + ' L' + (d.x + d.w + 3) + ' ' + (top + 1) + ' Z', fill: d.r, stroke: '#4a3226', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
+      add('path', { d: 'M' + (d.x - 3) + ' ' + (top + 1) + ' L' + (d.x + d.w / 2) + ' ' + (top - 10) + ' L' + (d.x + d.w + 3) + ' ' + (top + 1) + ' Z', fill: d.r, stroke: '#4a3226', 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, body);
     } else {
-      add('rect', { x: d.x - 2, y: top - 4, width: d.w + 4, height: 5, rx: 1.5, fill: d.r, stroke: '#4a3226', 'stroke-width': 2.2 }, g);
+      add('rect', { x: d.x - 2, y: top - 4, width: d.w + 4, height: 5, rx: 1.5, fill: d.r, stroke: '#4a3226', 'stroke-width': 2.2 }, body);
     }
-    add('rect', { x: d.x, y: top, width: d.w, height: d.h, rx: 2, fill: d.c, stroke: '#4a3226', 'stroke-width': 2.2 }, g);
+    add('rect', { x: d.x, y: top, width: d.w, height: d.h, rx: 2, fill: d.c, stroke: '#4a3226', 'stroke-width': 2.2 }, body);
     /* まど */
     var cols = Math.max(1, Math.floor((d.w - 6) / 9));
     var rows = Math.max(1, Math.floor((d.h - 8) / 10));
@@ -1201,7 +1407,7 @@ function buildTown() {
   });
 
   /* 地面 */
-  add('rect', { x: 0, y: 67, width: 360, height: 11, fill: '#8fd27a' });
+  add('rect', { 'class': 't-ground', x: 0, y: 67, width: 360, height: 11, fill: '#8fd27a' });
   add('line', { x1: 0, y1: 67, x2: 360, y2: 67, stroke: '#4a3226', 'stroke-width': 2.4 });
 
   el.town.appendChild(svg);
@@ -1882,8 +2088,10 @@ function bindEvents() {
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) save();
-    else lastFrame = 0;
+    else { lastFrame = 0; applyTod(); }
   });
+  /* ひらいたままでも 数分おきに 時刻を 見なおして 昼・夕方・夜を きりかえる */
+  setInterval(function () { if (!document.hidden) applyTod(); }, 30000);
   window.addEventListener('pagehide', save);
   window.addEventListener('beforeunload', save);
   setInterval(function () { if (!document.hidden) save(); }, 5000);
@@ -1892,6 +2100,7 @@ function bindEvents() {
 function init() {
   var hadSave = load();
   var offline = applyOffline();
+  applyTod(true);
   buildTown();
   updateTown();
   buildFacilities();
@@ -1936,6 +2145,11 @@ window.__slotPlant = {
   sound: function () { return Sound.debug(); },
   anyModalOpen: anyModalOpen,
   updateTown: updateTown,
+  tod: function () { return currentTod; },
+  hour: currentHour,
+  todForHour: todForHour,
+  setHour: function (h) { HOUR_OVERRIDE = (h == null ? null : h); applyTod(); return currentTod; },
+  refreshTod: function () { return applyTod(); },
   _internal: function () { return { spinning: spinning, autoAcc: autoAcc, dispPower: dispPower }; }
 };
 
