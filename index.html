@@ -56,6 +56,14 @@ p{margin:0 0 8px}
   #app{height:min(880px,calc(100dvh - 28px));border-radius:30px;border:3px solid var(--ink);box-shadow:0 14px 0 rgba(74,50,38,.22),0 30px 70px rgba(30,70,110,.35)}
 }
 
+/* ===== 広告（48pxバナー + 小さな表示ラベル、未読込でも高さ固定） ===== */
+.ad-slot{flex:0 0 58px;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.ad-label{align-self:flex-start;flex:0 0 10px;height:10px;padding:0 8px;font-size:8px;line-height:10px;font-weight:700;color:var(--sky-ink-soft)}
+.ad-content{flex:0 0 48px;width:100%;max-width:320px;height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ad-content iframe,.ad-content img,.ad-content table{max-width:100% !important}
+.admax-slot{flex:0 0 auto;height:auto;min-height:58px;overflow:visible}
+.admax-slot .ad-content{flex:0 0 auto;height:auto;min-height:48px;overflow:visible}
+
 /* ===== 上部バー ===== */
 .topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 0}
 .logo{display:flex;align-items:center;gap:4px;font-weight:900;font-size:17px;letter-spacing:.03em;text-shadow:0 1px 0 #fff}
@@ -716,6 +724,25 @@ html[data-tod="night"] .town .smoke{fill:#6c7cb0;stroke:#34417a}
     <div class="sky-layer night"></div>
     <div class="stars"><i></i></div>
   </div>
+
+  <!-- 広告枠（広告が読み込めない場合も高さを保つ） -->
+  <aside class="ad-slot" aria-label="広告">
+    <span class="ad-label">広告</span>
+    <div class="ad-content">
+      <script type="text/javascript">rakuten_design="slide";rakuten_affiliateId="57d4969b.276ad1ad.57d4969c.c7cf8c3a";rakuten_items="ctsmatch";rakuten_genreId="0";rakuten_size="320x48";rakuten_target="_blank";rakuten_theme="gray";rakuten_border="off";rakuten_auto_mode="on";rakuten_genre_title="off";rakuten_recommend="on";rakuten_ts="1798885142053";</script>
+      <script type="text/javascript" src="https://xml.affiliate.rakuten.co.jp/widget/js/rakuten_widget.js?20230106"></script>
+    </div>
+  </aside>
+
+  <!-- AdMax広告（Rakutenとは別枠。未読込時は最小の空きだけ確保） -->
+  <aside class="ad-slot admax-slot" aria-label="広告">
+    <span class="ad-label">広告</span>
+    <div class="ad-content">
+      <!-- admax -->
+      <script src="https://adm.shinobi.jp/s/ead84072a9fd1eb14dedaa932a81a078"></script>
+      <!-- admax -->
+    </div>
+  </aside>
 
   <!-- 上部バー -->
   <header class="topbar">
